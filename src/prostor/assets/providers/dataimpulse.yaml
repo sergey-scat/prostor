@@ -1,0 +1,181 @@
+name: dataimpulse
+supported_protocols: [http, https, socks5]
+common:
+  hosts:
+    default: gw.dataimpulse.com
+  ports:
+    http: 823
+    https: 823
+    socks5: 824
+  auth_format:
+    target: username
+    base_separator: "__"
+    separator: ";"
+    default_style: kv
+    kv_separator: "."
+    param_order:
+      - user
+      - country
+      - state
+      - city
+      - zip_code
+      - asn
+      - nocr
+      - nostate
+      - nocity
+      - nozip
+      - noasn
+      - anon
+      - geohash
+      - mingeopool
+      - session
+      - lifetime
+    main_params:
+      user:
+        style: value_only
+        converters:
+          - raw
+      country:
+        style: kv
+        key: cr
+        converters:
+          - get_attr_alpha_2
+          - lowercase
+      state:
+        style: kv
+        key: state
+        converters:
+          - get_attr_name
+          - compact
+          - lowercase
+        allowed_countries: [us]
+      city:
+        style: kv
+        key: city
+        converters:
+          - compact
+          - lowercase
+      asn:
+        style: kv
+        key: asn
+        requires: [country]
+        converters:
+          - raw
+      zip_code:
+        style: kv
+        key: zip
+        converters:
+          - compact
+          - lowercase
+      session:
+        style: kv
+        key: sessid
+        converters:
+          - raw
+      lifetime:
+        style: kv
+        key: sessttl
+        converters:
+          - timedelta_to_minutes
+        min_lifetime: 1m
+        max_lifetime: 120m
+    extra_params:
+      nocr:
+        style: kv
+        key: nocr
+        incompatible_with: [country]
+        description: "Exclude specific countries from your proxy configurations when 'All Countries' is selected."
+        converters:
+          - lowercase
+      nostate:
+        style: kv
+        key: nostate
+        requires: [country]
+        incompatible_with: [state]
+        description: "Exclude specific states from your proxy configurations."
+        converters:
+          - compact
+          - lowercase
+      nocity:
+        style: kv
+        key: nocity
+        requires: [country]
+        incompatible_with: [city]
+        description: "Exclude specific cities from your proxy configurations."
+        converters:
+          - compact
+          - lowercase
+      nozip:
+        style: kv
+        key: nozip
+        requires: [country]
+        incompatible_with: [zip_code]
+        description: "Exclude specific ZIP codes from your proxy configurations."
+        converters:
+          - compact
+          - lowercase
+      noasn:
+        style: kv
+        key: noasn
+        incompatible_with: [asn]
+        description: "Exclude the ASN proxy IPs from the response."
+        converters:
+          - raw
+      anon:
+        style: kv
+        key: anon
+        allowed_values: ["1"]
+        description: "Use this parameter only for anonymous proxies. After enabling this option, you will exclusively receive more anonymous proxies from our pool."
+        converters:
+          - raw
+      geohash:
+        style: kv
+        key: geohash
+        incompatible_with: [state, city, zip_code]
+        description: "Target a specific area on the map by its geohash code (up to 5 characters)."
+        converters:
+          - raw
+      mingeopool:
+        style: kv
+        key: mingeopool
+        requires: [geohash]
+        description: "The minimum number of IPs you need. By default, you only get IPs from inside the geohash square, and if none are available, the request returns 503 error."
+        converters:
+          - raw
+  rotation:
+    sticky:
+      strategy: session_id
+      param_name: session
+      id_length: 8
+pools:
+  residential:
+    supported_main_params: [country, state, city, zip_code, asn, lifetime]
+    supported_extra_params: [nocr, nostate, nocity, nozip, noasn, anon, geohash, mingeopool]
+  mobile:
+    supported_main_params: [country, state, city, zip_code, asn, lifetime]
+    supported_extra_params: [nocr, nostate, nocity, nozip, noasn, anon, geohash, mingeopool]
+  datacenter:
+    supported_main_params: [country, state, city, zip_code, asn, lifetime]
+    supported_extra_params: [nocr, nostate, nocity, nozip, noasn, anon, geohash, mingeopool]
+
+documentation:
+  urls:
+    index:
+      - https://docs.dataimpulse.com/llms.txt
+    common:
+      - https://docs.dataimpulse.com/proxies.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://docs.dataimpulse.com/proxies/types-of-connections.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://docs.dataimpulse.com/proxies/protocols.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://docs.dataimpulse.com/proxies/connection-hosts.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://docs.dataimpulse.com/proxies/parameters.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://docs.dataimpulse.com/proxies/parameters/country.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://docs.dataimpulse.com/proxies/parameters/exclude-country.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://docs.dataimpulse.com/proxies/parameters/state.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://docs.dataimpulse.com/proxies/parameters/asn.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://docs.dataimpulse.com/proxies/parameters/exclude-asn.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://docs.dataimpulse.com/proxies/parameters/zip.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://docs.dataimpulse.com/proxies/parameters/city.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://docs.dataimpulse.com/proxies/parameters/anonymous.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://docs.dataimpulse.com/proxies/parameters/geohash.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://docs.dataimpulse.com/proxies/parameters/session-id.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://docs.dataimpulse.com/proxies/parameters/session-interval.md?displayAgentInstructions=false&markdownSource=page-action

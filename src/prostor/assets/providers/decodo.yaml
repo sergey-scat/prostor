@@ -1,0 +1,177 @@
+name: decodo
+supported_protocols: [http, https, socks5]
+common:
+  hosts:
+    default: gate.decodo.com
+  ports:
+    default: 7000
+  auth_format:
+    target: username
+    separator: "-"
+    default_style: kv
+    kv_separator: "-"
+    param_order:
+      - user
+      - country
+      - state
+      - city
+      - zip_code
+      - asn
+      - os
+      - continent
+      - geohash
+      - ip_version
+      - ip
+      - session
+      - lifetime
+    main_params:
+      user:
+        style: kv
+        key: user
+        converters:
+          - raw
+      continent:
+        style: kv
+        key: continent
+        allowed_values: [as, af, eu, na, oc, sa]
+        converters:
+          - lowercase
+      country:
+        style: kv
+        key: country
+        converters:
+          - get_attr_alpha_2
+          - lowercase
+      state:
+        style: kv
+        key: state
+        converters:
+          - get_attr_name
+          - underscore
+          - lowercase
+          - add_us_prefix
+        allowed_countries: [us]
+      city:
+        style: kv
+        key: city
+        converters:
+          - underscore
+          - lowercase
+      zip_code:
+        style: kv
+        key: zip
+        converters:
+          - raw
+        allowed_countries: [us]
+      asn:
+        style: kv
+        key: asn
+        incompatible_with: [country, state, city, zip_code, continent, geohash]
+        converters:
+          - raw
+      os:
+        style: kv
+        key: os
+        allowed_values: [macos, windows, linux, ios, android]
+        converters:
+          - lowercase
+      ip_version:
+        style: kv
+        key: ipv
+        allowed_values: ["4", "6"]
+        converters:
+          - raw
+      session:
+        style: kv
+        key: session
+        converters:
+          - raw
+      lifetime:
+        style: kv
+        key: sessionduration
+        converters:
+          - timedelta_to_minutes
+        min_lifetime: 1m
+        max_lifetime: 24h
+    extra_params:
+      geohash:
+        style: kv
+        key: geohash
+        incompatible_with: [country, state, city, zip_code, asn, continent]
+        description: "Targets a specific geographic grid cell by its geohash code. Accepts geohash codes of level 1–4 (1 = largest area, up to ~5,000 × 5,000 km; 4 = smallest, down to ~39.1 × 19.5 km)."
+        converters:
+          - raw
+      ip:
+        style: kv
+        key: ip
+        description: "IP address. You can target an IP address within the proxy pool directly."
+        converters:
+          - raw
+  rotation:
+    sticky:
+      strategy: session_id
+      param_name: session
+      id_length: 8
+      ip_lock:
+        session_key: session_iplock
+pools:
+  residential:
+    supported_main_params: [continent, country, state, city, zip_code, asn, os, ip_version, lifetime]
+    supported_extra_params: [geohash]
+  mobile:
+    supported_main_params: [continent, country, state, city, zip_code, asn, lifetime]
+    supported_extra_params: [geohash]
+  isp:
+    hosts:
+      default: isp.decodo.com
+    ports:
+      default: 10000
+    auth_format:
+      main_params:
+        state:
+          style: kv
+          key: state
+          incompatible_with: [city, asn]
+          converters:
+            - get_attr_name
+            - underscore
+            - lowercase
+          allowed_countries: [us]
+    rotation:
+      sticky:
+        strategy: port_range
+        min_port: 10001
+        max_port: 63000
+    supported_main_params: [country, state, city, asn]
+    supported_extra_params: [ip]
+  datacenter:
+    extends: isp
+    hosts:
+      default: dc.decodo.com
+
+documentation:
+  urls:
+    index:
+      - https://help.decodo.com/llms.txt
+    residential:
+      - https://help.decodo.com/docs/residential-proxy-protocols.md
+      - https://help.decodo.com/docs/residential-proxy-advanced-parameters.md
+      - https://help.decodo.com/docs/residential-proxy-user-pass-requests.md
+      - https://help.decodo.com/docs/residential-proxy-operating-system.md
+      - https://help.decodo.com/docs/residential-proxy-ip-versions.md
+      - https://help.decodo.com/docs/residential-proxy-custom-sticky-sessions.md
+    mobile:
+      - https://help.decodo.com/docs/mobile-proxy-protocols.md
+      - https://help.decodo.com/docs/mobile-proxy-advanced-parameters.md
+      - https://help.decodo.com/docs/mobile-proxy-user-pass-requests.md
+      - https://help.decodo.com/docs/mobile-proxy-custom-sticky-sessions.md
+    datacenter:
+      - https://help.decodo.com/docs/datacenter-pay-per-gb-proxy-protocols.md
+      - https://help.decodo.com/docs/datacenter-pay-per-gb-proxy-advanced-parameters.md
+      - https://help.decodo.com/docs/datacenter-pay-per-gb-proxy-user-pass-requests.md
+      - https://help.decodo.com/docs/datacenter-pay-per-gb-proxy-session-types.md
+    isp:
+      - https://help.decodo.com/docs/isp-pay-per-gb-proxy-protocols.md
+      - https://help.decodo.com/docs/isp-pay-per-gb-proxy-advanced-parameters.md
+      - https://help.decodo.com/docs/isp-pay-per-gb-proxy-user-pass-requests.md
+      - https://help.decodo.com/docs/isp-pay-per-gb-proxy-session-types.md

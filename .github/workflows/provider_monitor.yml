@@ -1,0 +1,80 @@
+name: Provider Health & Configuration Monitor
+
+on:
+  schedule:
+    # Run daily at 03:00 UTC (off-peak hours)
+    - cron: "30 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  monitor:
+    name: Check Provider Endpoints & Documentation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Install Python 3.12
+        run: uv python install 3.12
+
+      - name: Install project dependencies
+        run: uv sync --frozen
+
+      - name: Run Provider Health Checks
+        id: run_checks
+        env:
+          PROXY_CREDENTIALS_JSON: ${{ secrets.PROXY_CREDENTIALS_JSON }}
+        run: |
+          uv run python scripts/check_providers.py \
+            --save-state \
+            --output-issue-body /tmp/issue_body.md || echo "MONITOR_FAILED=true" >> $GITHUB_ENV
+
+      - name: Commit updated documentation hashes
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          if [ -f .github/provider_state.json ] && ! git diff --quiet .github/provider_state.json; then
+            git add .github/provider_state.json
+            git commit -m "chore(monitoring): update provider documentation hashes [skip ci]"
+            git push
+          fi
+
+      - name: Manage Alert GitHub Issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "$MONITOR_FAILED" = "true" ] && [ -f /tmp/issue_body.md ]; then
+            EXISTING_ISSUE=$(gh issue list --label "provider-monitor" --state open --json number -q '.[0].number // empty')
+            if [ -n "$EXISTING_ISSUE" ] && [ "$EXISTING_ISSUE" != "null" ]; then
+              echo "Appending update to existing issue #$EXISTING_ISSUE"
+              gh issue comment "$EXISTING_ISSUE" --body-file /tmp/issue_body.md
+            else
+              echo "Creating new alert issue"
+              gh label create "provider-monitor" --description "Alerts from provider health and configuration monitor" --color "d73a4a" --force || true
+              gh issue create \
+                --title "[Provider Alert] Drift or failure detected in provider configuration" \
+                --label "provider-monitor" \
+                --body-file /tmp/issue_body.md || \
+              gh issue create \
+                --title "[Provider Alert] Drift or failure detected in provider configuration" \
+                --body-file /tmp/issue_body.md
+            fi
+            exit 1
+          else
+            EXISTING_ISSUE=$(gh issue list --label "provider-monitor" --state open --json number -q '.[0].number // empty')
+            if [ -n "$EXISTING_ISSUE" ] && [ "$EXISTING_ISSUE" != "null" ]; then
+              echo "Auto-healing: Closing resolved issue #$EXISTING_ISSUE"
+              gh issue comment "$EXISTING_ISSUE" --body "✅ All provider health and documentation checks passed successfully on latest run."
+              gh issue close "$EXISTING_ISSUE" --reason "completed"
+            fi
+          fi

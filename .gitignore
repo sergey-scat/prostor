@@ -1,0 +1,32 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# WingIDE project files
+*.wpr
+*.wpu
+
+# ruff cache
+.ruff_cache
+
+# pytest cache
+.pytest_cache
+
+# Coverage files
+.coverage
+.coverage.*
+htmlcov/
+
+# IDE files
+.vscode/
+
+# Documentation
+site/
+

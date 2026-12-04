@@ -1,0 +1,5 @@
+/* Swap header and navigation drawer logo in dark mode */
+[data-md-color-scheme="slate"] .md-header__button.md-logo img,
+[data-md-color-scheme="slate"] .md-nav__button.md-logo img {
+  content: url("../assets/logo_dark.png");
+}

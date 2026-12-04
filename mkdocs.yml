@@ -1,0 +1,114 @@
+site_name: prostor
+site_description: "PROSTOR (PROxy STring ORchestrator) — Universal rotating proxy adapter and connection engine for Python."
+site_author: "Sergey Scat"
+site_url: "https://sergey-scat.github.io/prostor/"
+repo_name: "sergey-scat/prostor"
+repo_url: "https://github.com/sergey-scat/prostor"
+edit_uri: "edit/main/docs/"
+
+theme:
+  name: material
+  language: en
+  logo: assets/logo_light.png
+  favicon: assets/logo_light.png
+  palette:
+    # Light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    # Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: google
+            show_root_heading: true
+            show_source: true
+            show_signature_annotations: true
+            separate_signature: true
+            merge_init_into_class: true
+
+extra_css:
+  - stylesheets/extra.css
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.keys
+  - pymdownx.mark
+  - attr_list
+  - toc:
+      permalink: true
+
+nav:
+  - Overview: index.md
+  - Getting Started:
+      - Installation: getting-started/installation.md
+      - Quickstart: getting-started/quickstart.md
+  - Supported Providers:
+      - Overview: providers/index.md
+      - Byteful: providers/byteful.md
+      - DataImpulse: providers/dataimpulse.md
+      - Decodo: providers/decodo.md
+      - Evomi: providers/evomi.md
+      - IPRoyal: providers/iproyal.md
+      - NodeMaven: providers/nodemaven.md
+      - OxyLabs: providers/oxylabs.md
+      - PacketStream: providers/packetstream.md
+      - Proxy-Seller: providers/proxyseller.md
+      - SOAX: providers/soax.md
+      - WebShare: providers/webshare.md
+  - User Guides:
+      - Rotating Proxies: guides/rotating-proxies.md
+      - Static Proxy Pools: guides/static-pools.md
+      - Provider Switching & Strictness: guides/provider-switching.md
+      - Client Integrations: guides/integrations.md
+      - Custom Providers & YAML: guides/custom-providers.md
+  - Reference:
+      - API Reference:
+          - RotatingProxyProvider: reference/api/provider.md
+          - StaticProxyPool: reference/api/pool.md
+          - Models: reference/api/models.md
+          - Enums: reference/api/enums.md
+          - Exceptions & Warnings: reference/api/exceptions.md
+          - Converters & Registry: reference/api/converters.md
+          - Protocols & Type Aliases: reference/api/types.md

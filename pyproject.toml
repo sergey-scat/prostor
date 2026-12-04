@@ -1,0 +1,129 @@
+[build-system]
+requires = ["hatchling >= 1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "prostor"
+dynamic = ["version"]
+authors = [
+    { name = "Sergey Scat", email = "py.unicaps@gmail.com" }
+]
+description = "PROSTOR (PROxy STring ORchestrator) — Universal rotating proxy adapter and connection engine for Python."
+readme = "README.md"
+requires-python = ">=3.12,<4"
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Natural Language :: English",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Software Development :: Libraries"
+]
+license = "MIT"
+license-files = ["LICEN[CS]E*"]
+dependencies = [
+    "attrs>=26.1.0",
+    "cattrs>=26.2.1",
+    "proxy-string>=1.0.0",
+    "pycountry>=26.2.16",
+    "pyyaml>=6.0.4",
+]
+
+keywords = [
+    "proxy",
+    "proxies",
+    "rotating-proxy",
+    "web-scraping",
+    "scraping",
+    "automation",
+    "proxy-pool",
+]
+
+[project.urls]
+Homepage = "https://github.com/sergey-scat/prostor"
+Documentation = "https://sergey-scat.github.io/prostor/"
+Repository = "https://github.com/sergey-scat/prostor"
+Issues = "https://github.com/sergey-scat/prostor/issues"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "pytest-mock>=3.17.0",
+    "ruff>=0.17.6",
+    "ty>=1.1.0",
+]
+docs = [
+    "mkdocs>=1.6.1",
+    "mkdocs-material>=9.8.1",
+    "mkdocstrings[python]>=1.0.8",
+]
+
+[tool.hatch.version]
+path = "src/prostor/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+only-include = [
+  "src",
+  "docs",
+  "tests",
+  "README.md",
+  "LICENSE",
+  "pyproject.toml",
+  "CHANGELOG.md",
+]
+
+# ---- ruff --------------------------------------------------------
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+src = ["src/prostor", "tests", "scripts"]
+exclude = ["assets", "docs", "site"]
+
+[tool.ruff.lint]
+select = [
+  "E", "W",   # pycodestyle
+  "F",        # pyflakes
+  "I",        # isort
+  "B",        # bugbear
+  "UP",       # pyupgrade
+  "N",        # pep8-naming
+  "SIM",      # simplify
+  "RUF",      # ruff-specific
+  "C90",      # mccabe complexity
+  "PLR",      # pylint refactor (too-many-statements, too-many-branches)
+]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["PLR2004"]
+"src/prostor/pool.py" = ["PLR0913"]
+"src/prostor/provider.py" = ["PLR0913", "PLR0917"]
+"src/prostor/types.py" = ["PLR0913"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-statements = 50
+max-branches = 12
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+# ---- ty ----------------------------------------------------------
+[tool.ty.src]
+include = ["src"]
+
+# ---- pytest ------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --cov=src --cov-report=term-missing"

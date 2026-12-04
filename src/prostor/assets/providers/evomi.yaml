@@ -1,0 +1,293 @@
+name: evomi
+supported_protocols: [http, https, socks5]
+common:
+  auth_format:
+    target: password
+    separator: "_"
+    default_style: kv
+    kv_separator: "-"
+    param_order:
+      - passw
+      - continent
+      - country
+      - state
+      - city
+      - zip_code
+      - asn
+      - os
+      - session
+      - lifetime
+      - latency
+      - fraudscore
+      - activesince
+      - isp
+      - http3
+      - udp
+      - extended
+      - geosource
+      - cache
+      - cacheduration
+      - cacheignoreheader
+      - maxtimeout
+      - adblock
+      - mode
+    main_params:
+      passw:
+        style: value_only
+        converters:
+          - raw
+      continent:
+        style: kv
+        key: continent
+        allowed_values: [af, as, eu, na, oc, sa]
+        converters:
+          - continent_to_name
+          - dot
+          - lowercase
+      country:
+        style: kv
+        key: country
+        converters:
+          - get_attr_alpha_2
+          - uppercase
+      state:
+        style: kv
+        key: region
+        converters:
+          - get_attr_name
+          - dot
+          - lowercase
+      city:
+        style: kv
+        key: city
+        converters:
+          - dot
+          - lowercase
+      zip_code:
+        style: kv
+        key: zip
+        converters:
+          - raw
+      asn:
+        style: kv
+        key: asn
+        converters:
+          - add_as_prefix
+      os:
+        style: kv
+        key: device
+        converters:
+          - os_to_evomi_device
+      session:
+        style: kv
+        key: session
+        converters:
+          - raw
+      lifetime:
+        style: kv
+        key: lifetime
+        converters:
+          - timedelta_to_minutes
+        min_lifetime: 1m
+        max_lifetime: 24h
+        incompatible_with: [ip_lock]
+    extra_params:
+      latency:
+        style: kv
+        key: latency
+        description: "Maximum network latency."
+        converters:
+          - raw
+      fraudscore:
+        style: kv
+        key: fraudscore
+        description: "Maximum scamalytics.com score."
+        converters:
+          - raw
+      activesince:
+        style: kv
+        key: activesince
+        description: "Minimum IP connection duration."
+        converters:
+          - raw
+      isp:
+        style: kv
+        key: isp
+        description: "ISP provider name."
+        converters:
+          - raw
+      http3:
+        style: kv
+        key: http3
+        requires: [protocol:socks5]
+        allowed_values: ["1"]
+        description: "Enable modern HTTP3/QUIC protocol compatibility."
+        converters:
+          - raw
+      udp:
+        style: kv
+        key: udp
+        requires: [protocol:socks5]
+        allowed_values: ["1"]
+        description: "Full UDP protocol support."
+        converters:
+          - raw
+      extended:
+        style: kv
+        key: extended
+        allowed_values: ["1"]
+        incompatible_with:
+          - zip_code
+          - asn
+          - os
+          - latency
+          - fraudscore
+          - activesince
+          - isp
+          - http3
+          - udp
+          - geosource
+          - cache
+          - cacheduration
+          - cacheignoreheader
+          - maxtimeout
+          - adblock
+          - mode
+        description: "Access 4-6x larger IP pool (cannot combine with other expert filters)."
+        converters:
+          - raw
+      geosource:
+        style: kv
+        key: geosource
+        description: "Database used to resolve geo filters, default ipapi."
+        allowed_values: ["ipapi", "maxmind"]
+        converters:
+          - lowercase
+      cache:
+        style: kv
+        key: cache
+        incompatible_with: [protocol:socks5]
+        description: "Cache static assets."
+        converters:
+          - raw
+      cacheduration:
+        style: kv
+        key: cacheduration
+        requires: [cache]
+        description: "Cache entry lifetime in minutes (default 120, >= 1)."
+        converters:
+          - raw
+      cacheignoreheader:
+        style: kv
+        key: cacheignoreheader
+        requires: [cache]
+        allowed_values: ["1"]
+        description: "Cache responses regardless of origin Cache-Control headers (public assets only)."
+        converters:
+          - raw
+      maxtimeout:
+        style: kv
+        key: maxtimeout
+        description: "Idle timeout for CONNECT/SOCKS5 tunnels, 5–300s (default 45s)."
+        converters:
+          - raw
+      adblock:
+        style: kv
+        key: adblock
+        allowed_values: ["1"]
+        description: "Enabling Ad Blocking."
+        converters:
+          - raw
+      mode:
+        style: kv
+        key: mode
+        allowed_values: ["speed", "quality"]
+        description: "Premium Residential pool mode: speed or quality (standard is default)."
+        converters:
+          - lowercase
+
+  rotation:
+    sticky:
+      strategy: session_id
+      param_name: session
+      id_length: 8
+      ip_lock:
+        session_key: lockedsession
+pools:
+  residential:
+    hosts:
+      http: rp.evomi.com
+      https: rp.evomi-proxy.com
+      socks5: rp.evomi.com
+    ports:
+      http: 1000
+      https: 1001
+      socks5: 1002
+    supported_main_params: [continent, country, state, city, zip_code, asn, os, lifetime]
+    supported_extra_params: [latency, fraudscore, activesince, isp, http3, udp, extended, geosource, cache, cacheduration, cacheignoreheader, maxtimeout, adblock, mode]
+  mobile:
+    hosts:
+      http: mp.evomi.com
+      https: mp.evomi-proxy.com
+      socks5: mp.evomi.com
+    ports:
+      http: 3000
+      https: 3001
+      socks5: 3002
+    supported_main_params: [continent, country, state, city, lifetime]
+    supported_extra_params: [isp, geosource]
+  datacenter:
+    hosts:
+      http: dcp.evomi.com
+      https: dcp.evomi-proxy.com
+      socks5: dcp.evomi.com
+    ports:
+      http: 2000
+      https: 2001
+      socks5: 2002
+    supported_main_params: [continent, country, lifetime]
+    supported_extra_params: [geosource]
+
+documentation:
+  urls:
+    index:
+      - https://docs.evomi.com/llms.txt
+    residential:
+      - https://docs.evomi.com/proxy-instructions/residential-proxies/how-to-connect/index.md
+      - https://docs.evomi.com/proxy-instructions/residential-proxies/geo-targetting/index.md
+      - https://docs.evomi.com/proxy-instructions/residential-proxies/geo-targetting/continent/index.md
+      - https://docs.evomi.com/proxy-instructions/residential-proxies/geo-targetting/country/index.md
+      - https://docs.evomi.com/proxy-instructions/residential-proxies/geo-targetting/region/index.md
+      - https://docs.evomi.com/proxy-instructions/residential-proxies/geo-targetting/city/index.md
+      - https://docs.evomi.com/proxy-instructions/residential-proxies/proxy-sessions/index.md
+      - https://docs.evomi.com/proxy-instructions/residential-proxies/modes/index.md
+      - https://docs.evomi.com/proxy-instructions/residential-proxies/expert-settings/index.md
+      - https://docs.evomi.com/proxy-instructions/residential-proxies/expert-settings/adblocking/index.md
+      - https://docs.evomi.com/proxy-instructions/residential-proxies/expert-settings/asn/index.md
+      - https://docs.evomi.com/proxy-instructions/residential-proxies/expert-settings/caching/index.md
+      - https://docs.evomi.com/proxy-instructions/residential-proxies/expert-settings/device_filter/index.md
+      - https://docs.evomi.com/proxy-instructions/residential-proxies/expert-settings/extended/index.md
+      - https://docs.evomi.com/proxy-instructions/residential-proxies/expert-settings/fraudscore/index.md
+      - https://docs.evomi.com/proxy-instructions/residential-proxies/expert-settings/geosource/index.md
+      - https://docs.evomi.com/proxy-instructions/residential-proxies/expert-settings/http3/index.md
+      - https://docs.evomi.com/proxy-instructions/residential-proxies/expert-settings/isp/index.md
+      - https://docs.evomi.com/proxy-instructions/residential-proxies/expert-settings/latency/index.md
+      - https://docs.evomi.com/proxy-instructions/residential-proxies/expert-settings/maxtimeout/index.md
+      - https://docs.evomi.com/proxy-instructions/residential-proxies/expert-settings/minconnection/index.md
+      - https://docs.evomi.com/proxy-instructions/residential-proxies/expert-settings/udp/index.md
+      - https://docs.evomi.com/proxy-instructions/residential-proxies/expert-settings/zipcode/index.md
+    mobile:
+      - https://docs.evomi.com/proxy-instructions/mobile-proxies/how-to-connect/index.md
+      - https://docs.evomi.com/proxy-instructions/mobile-proxies/geo-targetting/index.md
+      - https://docs.evomi.com/proxy-instructions/mobile-proxies/geo-targetting/continent/index.md
+      - https://docs.evomi.com/proxy-instructions/mobile-proxies/geo-targetting/country/index.md
+      - https://docs.evomi.com/proxy-instructions/mobile-proxies/geo-targetting/region/index.md
+      - https://docs.evomi.com/proxy-instructions/mobile-proxies/geo-targetting/city/index.md
+      - https://docs.evomi.com/proxy-instructions/mobile-proxies/geo-targetting/isp/index.md
+      - https://docs.evomi.com/proxy-instructions/mobile-proxies/proxy-sessions/index.md
+    datacenter:
+      - https://docs.evomi.com/proxy-instructions/datacenter-proxies/how-to-connect/index.md
+      - https://docs.evomi.com/proxy-instructions/datacenter-proxies/geo-targetting/index.md
+      - https://docs.evomi.com/proxy-instructions/datacenter-proxies/geo-targetting/continent/index.md
+      - https://docs.evomi.com/proxy-instructions/datacenter-proxies/geo-targetting/country/index.md
+      - https://docs.evomi.com/proxy-instructions/datacenter-proxies/proxy-sessions/index.md

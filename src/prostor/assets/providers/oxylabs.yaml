@@ -1,0 +1,176 @@
+name: oxylabs
+supported_protocols: [http, https, socks5]
+common:
+  hosts:
+    default: pr.oxylabs.io
+  ports:
+    default: 7777
+  auth_format:
+    target: username
+    separator: "-"
+    default_style: kv
+    kv_separator: "-"
+    param_order:
+      - user
+      - continent
+      - country
+      - state
+      - city
+      - zip_code
+      - asn
+      - os
+      - geohash
+      - geohash_fallback
+      - ip_version
+      - session
+      - lifetime
+    main_params:
+      user:
+        style: kv
+        key: customer
+        converters:
+          - raw
+      continent:
+        style: kv
+        key: cn
+        allowed_values: [af, an, as, eu, na, oc, sa]
+        converters:
+          - uppercase
+      country:
+        style: kv
+        key: cc
+        converters:
+          - get_attr_alpha_2
+          - uppercase
+      state:
+        style: kv
+        key: st
+        converters:
+          - get_attr_name
+          - underscore
+          - lowercase
+          - add_us_prefix
+        allowed_countries: [us]
+      city:
+        style: kv
+        key: city
+        converters:
+          - underscore
+          - lowercase
+      zip_code:
+        style: kv
+        key: postalcode
+        converters:
+          - raw
+        allowed_countries: [us]
+      asn:
+        style: kv
+        key: ASN
+        converters:
+          - raw
+      os:
+        style: kv
+        key: platform
+        allowed_values: ["windows", "macos", "linux", "android", "ios"]
+        converters:
+          - lowercase
+      ip_version:
+        style: kv
+        key: ipversion
+        allowed_values: ["4", "6"]
+        converters:
+          - raw
+      session:
+        style: kv
+        key: sessid
+        converters:
+          - raw
+      lifetime:
+        style: kv
+        key: sesstime
+        converters:
+          - timedelta_to_minutes
+        min_lifetime: 1m
+        max_lifetime: 24h
+    extra_params:
+      geohash:
+        style: kv
+        key: geohash
+        incompatible_with: [continent, country, state, city, zip_code, geohash_fallback]
+        description: "Grid cell levels 1 to 4 (9 to drq4). Mutually exclusive with other geo parameters."
+        converters:
+          - raw
+      geohash_fallback:
+        style: kv
+        key: geohash_fallback
+        incompatible_with: [continent, country, state, city, zip_code, geohash]
+        description: "Geohash grid cell levels 1 to 4 with automatic area expansion fallback. Mutually exclusive with geohash and other geo parameters."
+        converters:
+          - raw
+  rotation:
+    sticky:
+      strategy: session_id
+      param_name: session
+      id_length: 8
+      ip_lock:
+        session_key: sessid_oneip
+pools:
+  residential:
+    supported_main_params: [continent, country, state, city, zip_code, asn, os, ip_version, lifetime]
+    supported_extra_params: [geohash, geohash_fallback]
+  mobile:
+    supported_main_params: [continent, country, state, city, asn, lifetime]
+  datacenter:
+    hosts:
+      default: dc.oxylabs.io
+    ports:
+      default: 8000
+    auth_format:
+      main_params:
+        user:
+          key: user
+        country:
+          key: country
+          converters:
+            - get_attr_alpha_2
+            - uppercase
+    rotation:
+      sticky:
+        strategy: port_range
+        min_port: 8001
+        max_port: 63000
+    supported_main_params: [country]
+  isp:
+    extends: datacenter
+    hosts:
+      default: isp.oxylabs.io
+
+documentation:
+  urls:
+    index:
+      - https://developers.oxylabs.io/llms.txt
+    residential:
+      - https://developers.oxylabs.io/products/proxies/residential-proxies.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://developers.oxylabs.io/products/proxies/residential-proxies/location-settings.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://developers.oxylabs.io/products/proxies/residential-proxies/session-control.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://developers.oxylabs.io/products/proxies/residential-proxies/protocols.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://developers.oxylabs.io/products/proxies/residential-proxies/advanced-filters.md?displayAgentInstructions=false&markdownSource=page-action
+    mobile:
+      - https://developers.oxylabs.io/products/proxies/mobile-proxies/making-requests.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://developers.oxylabs.io/products/proxies/mobile-proxies/location-settings/country.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://developers.oxylabs.io/products/proxies/mobile-proxies/location-settings/select-city.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://developers.oxylabs.io/products/proxies/mobile-proxies/location-settings/select-state.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://developers.oxylabs.io/products/proxies/mobile-proxies/location-settings/continent.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://developers.oxylabs.io/products/proxies/mobile-proxies/location-settings/asn-targeting.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://developers.oxylabs.io/products/proxies/mobile-proxies/session-control.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://developers.oxylabs.io/products/proxies/mobile-proxies/protocols.md?displayAgentInstructions=false&markdownSource=page-action
+    datacenter:
+      - https://developers.oxylabs.io/products/proxies/datacenter-proxies/ip-control.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://developers.oxylabs.io/products/proxies/datacenter-proxies/select-country.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://developers.oxylabs.io/products/proxies/datacenter-proxies/protocols.md?displayAgentInstructions=false&markdownSource=page-action
+    isp:
+      - https://developers.oxylabs.io/products/proxies/isp-proxies.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://developers.oxylabs.io/products/proxies/isp-proxies/making-requests.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://developers.oxylabs.io/products/proxies/isp-proxies/proxy-list.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://developers.oxylabs.io/products/proxies/isp-proxies/proxy-rotation.md?displayAgentInstructions=false&markdownSource=page-action
+      - https://developers.oxylabs.io/products/proxies/isp-proxies/protocols.md?displayAgentInstructions=false&markdownSource=page-action

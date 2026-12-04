@@ -1,0 +1,101 @@
+name: webshare
+supported_protocols: [http, socks5]
+common:
+  hosts:
+    default: p.webshare.io
+  ports:
+    http: 80
+    socks5: 1080
+  auth_format:
+    target: username
+    separator: "-"
+    default_style: value_only
+    param_order:
+      - user
+      - country
+      - state
+      - city
+      - zip_code
+      - asn
+      - session
+      - rotation_flag
+    main_params:
+      user:
+        style: value_only
+        converters:
+          - raw
+      country:
+        style: value_only
+        converters:
+          - get_attr_alpha_2
+          - lowercase
+      state:
+        style: kv
+        key: state
+        kv_separator: "_"
+        allowed_countries: [us]
+        incompatible_with: [city, zip_code]
+        converters:
+          - get_attr_name
+          - underscore
+          - lowercase
+      city:
+        style: kv
+        kv_separator: "_"
+        incompatible_with: [zip_code]
+        converters:
+          - letters_underscore
+          - lowercase
+      zip_code:
+        style: kv
+        key: postalcode
+        kv_separator: "_"
+        allowed_countries: [us]
+        converters:
+          - raw
+      asn:
+        style: kv
+        key: asn
+        kv_separator: "_"
+        incompatible_with: [country, state, city, zip_code]
+        converters:
+          - raw
+      session:
+        style: value_only
+        converters:
+          - raw
+      rotation_flag:
+        style: key_only
+        key: rotate
+  rotation:
+    rotation_flag: true
+    sticky:
+      strategy: numeric_session_id
+      param_name: session
+pools:
+  residential:
+    supported_main_params: [country, state, city, zip_code, asn]
+    rotation:
+      rotation_flag: true
+      sticky:
+        strategy: numeric_session_id
+        param_name: session
+        min_session_id: 1
+        max_session_id: 99999999
+  datacenter:
+    supported_main_params: [country]
+  isp:
+    supported_main_params: [country]
+
+documentation:
+  urls:
+    index:
+      - https://help.webshare.io/llms.txt
+    common:
+      - https://apidocs.webshare.io/proxy-connection
+      - https://help.webshare.io/en/articles/8375651-how-can-i-use-the-proxies-from-a-specific-country
+      - https://help.webshare.io/en/articles/8375305-understanding-proxy-connection-types-direct-rotating-and-backbone
+      - https://help.webshare.io/en/articles/9658025-how-to-connect-through-a-backbone-connection
+      - https://help.webshare.io/en/articles/17577830-which-locations-are-available-on-each-plan
+    residential:
+      - https://help.webshare.io/en/articles/16310718-endpoint-generator-rotating-residential
