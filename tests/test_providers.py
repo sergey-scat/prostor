@@ -4166,3 +4166,18 @@ def test_iproyal_extra_region_remains_supported() -> None:
     )
     proxy = provider.get_proxy(extra_params={"region": "asiapacific"})
     assert str(proxy) == "http://user1:passw1_region-asiapacific@geo.iproyal.com:12321"
+
+
+def test_kv_prefix_deduplication_only_applies_to_credentials() -> None:
+    """Test KV value starting with '<key><kv_sep>' keeps its prefix for non-credential parameters."""
+    provider = RotatingProxyProvider(
+        provider_name=ProxyProviderName.EVOMI,
+        proxy_pool=ProxyPoolType.RESIDENTIAL,
+        username="user1",
+        password="passw1",
+    )
+    proxy = provider.get_proxy(
+        country="US",
+        extra_params={"isp": "isp-telecom"},
+    )
+    assert proxy.password == "passw1_country-US_isp-isp-telecom"

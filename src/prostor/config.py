@@ -56,8 +56,8 @@ def _get_assets_dir() -> Path:
     return Path(__file__).parent / "assets" / "providers"
 
 
-def _normalize_relation_tuple(raw_val: Any) -> tuple[str, ...] | None:
-    """Normalize a raw YAML relation field into a lowercase tuple or None."""
+def _normalize_lowercase_tuple(raw_val: Any) -> tuple[str, ...] | None:
+    """Normalize a raw YAML string or sequence field into a lowercase tuple or None."""
     if raw_val is None:
         return None
     if isinstance(raw_val, (list, tuple)):
@@ -91,16 +91,18 @@ def _structure_param_rule(
     if isinstance(data, dict):
         data = dict(data)
         _normalize_converters_field(data)
-        for list_field in ("allowed_countries", "allowed_values"):
-            if list_field in data and isinstance(data[list_field], (list, tuple)):
-                data[list_field] = tuple(str(x).lower() for x in data[list_field])
         if "min_lifetime" in data and data["min_lifetime"] is not None:
             data["min_lifetime"] = validate_lifetime(data["min_lifetime"])
         if "max_lifetime" in data and data["max_lifetime"] is not None:
             data["max_lifetime"] = validate_lifetime(data["max_lifetime"])
-        for rel_field in ("requires", "incompatible_with"):
-            if rel_field in data:
-                data[rel_field] = _normalize_relation_tuple(data[rel_field])
+        for list_field in (
+            "allowed_countries",
+            "allowed_values",
+            "requires",
+            "incompatible_with",
+        ):
+            if list_field in data:
+                data[list_field] = _normalize_lowercase_tuple(data[list_field])
     return converter.structure_attrs_fromdict(data, type_)
 
 
@@ -429,6 +431,14 @@ def _finalize_auth_format(
     if fmt is None:
         raise ConfigurationError(
             f"Auth format is not specified for provider '{provider_name}', pool '{pool_type}'."
+        )
+
+    collisions = set(fmt.main_params) & set(fmt.extra_params)
+    if collisions:
+        collision_str = ", ".join(sorted(collisions))
+        raise ConfigurationError(
+            f"Parameter name collision between main_params and extra_params "
+            f"for provider '{provider_name}', pool '{pool_type}': {collision_str}."
         )
 
     resolved_default_style = (

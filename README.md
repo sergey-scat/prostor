@@ -8,7 +8,7 @@
 [![PyPI version](https://img.shields.io/pypi/v/prostor.svg)](https://pypi.org/project/prostor/)
 [![Python Version](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/sergey-scat/prostor/blob/main/LICENSE)
-[![Tests](https://img.shields.io/badge/tests-1008%20passed-success.svg)](https://github.com/sergey-scat/prostor)
+[![Tests](https://img.shields.io/badge/tests-1012%20passed-success.svg)](https://github.com/sergey-scat/prostor)
 [![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)](https://github.com/sergey-scat/prostor)
 [![Documentation](https://img.shields.io/badge/docs-MkDocs-blue.svg)](https://sergey-scat.github.io/prostor/)
 
@@ -80,7 +80,9 @@ proxy = provider.get_sticky(
     city="New York",
 )
 
-response = requests.get("https://httpbin.org/ip", proxies=proxy.prepare_for("requests"), timeout=10)
+response = requests.get(
+    "https://httpbin.org/ip", proxies=proxy.prepare_for("requests"), timeout=10
+)
 ```
 
 > Also need client-side rotation for downloaded proxy lists (`StaticProxyPool`), `httpx`/`aiohttp`/`Playwright`/`Selenium` examples, lenient fallback (`strict=False`), or custom YAML providers? See the [Full Documentation](https://sergey-scat.github.io/prostor/).
@@ -119,17 +121,17 @@ response = requests.get("https://httpbin.org/ip", proxies=proxy.prepare_for("req
 |---|---|---|---|---|---|---|---|---|---|---|
 | [**Byteful**](https://byteful.com/?ref=prostor) | ✅ | ✅ / ✅† / ✅ / ✅ | ❌ | ✅ | ✅ | ❌ | Session ID | ✅ | ❌ | 1 |
 | [**DataImpulse**](https://dataimpulse.com/?aff=4d3164d8-b6af-4603-976e-048161ae0b24) | ✅ | ✅ / ✅† / ✅ / ✅ | ❌ | ✅ | ❌ | ❌ | Session ID | ✅ | ❌ | 8 |
-| [Decodo](https://decodo.com) | ✅ | ✅ / ✅† / ✅ / ✅* | ✅* | ✅ | ✅* | ✅* | ID / Port | ✅* | ✅* | 1 |
+| [Decodo](https://decodo.com) | ✅ | ✅ / ✅† / ✅ / ✅*† | ✅* | ✅ | ✅* | ✅* | ID / Port | ✅* | ✅* | 1 |
 | [**Evomi**](https://evomi.com?p=BIZ1SE6CYP) | ✅ | ✅ / ✅* / ✅* / ✅* | ✅ | ✅* | ✅* | ❌ | Session ID | ✅ | ✅ | 14 |
 | [**IPRoyal**](https://iproyal.com/?r=prostor) | ✅ | ✅ / ✅† / ✅ / ❌ | ✅ | ❌ | ❌ | ❌ | Session ID | ✅ | ✅ | 7 |
-| [**NodeMaven**](https://nodemaven.com/?a_aid=prostor) | ❌ | ✅ / ✅ / ✅ / ✅ | ❌ | ❌ | ❌ | ✅ | Session ID | ✅ | ✅ | 4 |
+| [**NodeMaven**](https://nodemaven.com/?a_aid=prostor) | ❌ | ✅ / ✅ / ✅ / ✅† | ❌ | ❌ | ❌ | ✅ | Session ID | ✅ | ✅ | 4 |
 | [**OxyLabs**](https://oxylabs.go2cloud.org/aff_c?offer_id=7&aff_id=2905) | ✅ | ✅ / ✅*† / ✅* / ✅* | ✅* | ✅* | ✅* | ✅* | ID / Port | ✅* | ✅* | 2 |
 | [**PacketStream**](https://packetstream.io/?psr=8s7wvgpa2z) | ✅ | ✅ / ❌ / ❌ / ❌ | ❌ | ❌ | ❌ | ❌ | Session ID | ❌ | ❌ | 0 |
 | [**Proxy-Seller**](https://proxy-seller.com/?partner=A29EF0BC2E704535) | ❌ | ✅ / ❌ / ✅ / ✅ | ❌ | ✅ | ❌ | ❌ | Session ID | ✅ | ❌ | 2 |
 | [SOAX](https://soax.com) | ✅ | ✅ / ✅ / ✅ / ✅ | ❌ | ✅ | ❌ | ❌ | Session ID | ✅ | ✅ | 5 |
-| [**WebShare**](https://www.webshare.io/?referral_code=358msnl766yi) | ❌ | ✅ / ✅*† / ✅* / ✅* | ❌ | ✅* | ❌ | ❌ | Numeric ID | ❌ | ❌ | 0 |
+| [**WebShare**](https://www.webshare.io/?referral_code=358msnl766yi) | ❌ | ✅ / ✅*† / ✅* / ✅*† | ❌ | ✅* | ❌ | ❌ | Numeric ID | ❌ | ❌ | 0 |
 
-*All providers support HTTP and SOCKS5 protocols.<br> \* Availability varies by proxy pool (e.g., Residential vs. Datacenter/ISP).<br> † US states only.<br> See the [Supported Providers Reference](https://sergey-scat.github.io/prostor/providers/) for pool-level details, `extra_params`, and lifetime bounds.*
+*All providers support HTTP and SOCKS5 protocols.<br> \* Availability varies by proxy pool (e.g., Residential vs. Datacenter/ISP).<br> † Restricted to US only.<br> See the [Supported Providers Reference](https://sergey-scat.github.io/prostor/providers/) for pool-level details, `extra_params`, and lifetime bounds.*
 
 ---
 

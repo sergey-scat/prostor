@@ -461,6 +461,8 @@ def _collect_active_params(
     if effective_lifetime is not None:
         active_params["lifetime"] = effective_lifetime
 
+    _apply_param_defaults(resolved_pool, active_params)
+
     all_rules = resolved_pool.auth_format.all_params
     active_conditions: set[str] = set()
     for param_name, param_val in active_params.items():
@@ -484,7 +486,6 @@ def _collect_active_params(
     _validate_param_relations(
         provider_config, resolved_pool, request, active_params, active_conditions
     )
-    _apply_param_defaults(resolved_pool, active_params)
 
     return active_params
 
@@ -629,7 +630,7 @@ def _format_tokens(
         else:  # ParamStyle.KV
             converted_val = _convert_param_value(raw_val, rule)
             prefix_str = f"{key}{kv_sep}"
-            if converted_val.startswith(prefix_str):
+            if param_name in ("user", "passw") and converted_val.startswith(prefix_str):
                 tokens.append(converted_val)
             else:
                 tokens.append(f"{prefix_str}{converted_val}")

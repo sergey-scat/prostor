@@ -1650,3 +1650,73 @@ pools:
     assert dc.auth_format.main_params["state"].converters == ()
     assert dc.auth_format.extra_params["mode"].allowed_values == ()
     assert dc.supported_extra_params == frozenset()
+
+
+def test_resolve_pool_config_cross_level_main_and_extra_collision_raises_configuration_error(
+    tmp_path: Path,
+) -> None:
+    """Test collision between inherited main_params and pool extra_params raises ConfigurationError."""
+    yaml_content = """
+name: custom_cross_collision
+supported_protocols: [http]
+common:
+  hosts: {default: proxy.example.com}
+  ports: {default: 8080}
+  auth_format:
+    target: username
+    param_order: [user, mode]
+    main_params:
+      user: {style: value_only}
+      mode: {style: kv}
+pools:
+  residential:
+    auth_format:
+      extra_params:
+        mode: {style: kv}
+    supported_main_params: [mode]
+"""
+    config_file = tmp_path / "cross_collision.yaml"
+    config_file.write_text(yaml_content, encoding="utf-8")
+    cfg = load_custom_provider_config(config_file)
+
+    with pytest.raises(
+        ConfigurationError,
+        match="Parameter name collision between main_params and extra_params for provider 'custom_cross_collision', pool 'residential': mode",
+    ):
+        resolve_pool_config(cfg, ProxyPoolType.RESIDENTIAL)
+
+
+def test_param_rule_config_scalar_allowed_countries_and_allowed_values_normalized(
+    tmp_path: Path,
+) -> None:
+    """Test scalar string values in allowed_countries and allowed_values normalize to 1-tuples."""
+    yaml_content = """
+name: custom_scalar_constraints
+supported_protocols: [http]
+common:
+  hosts: {default: proxy.example.com}
+  ports: {default: 8080}
+  auth_format:
+    target: username
+    param_order: [user, state, anon]
+    main_params:
+      user: {style: value_only}
+      state:
+        style: kv
+        allowed_countries: US
+    extra_params:
+      anon:
+        style: kv
+        allowed_values: 1
+pools:
+  residential:
+    supported_main_params: [state]
+    supported_extra_params: [anon]
+"""
+    config_file = tmp_path / "scalar_constraints.yaml"
+    config_file.write_text(yaml_content, encoding="utf-8")
+    cfg = load_custom_provider_config(config_file)
+
+    assert cfg.common.auth_format is not None
+    assert cfg.common.auth_format.main_params["state"].allowed_countries == ("us",)
+    assert cfg.common.auth_format.extra_params["anon"].allowed_values == ("1",)

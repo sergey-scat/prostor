@@ -729,3 +729,60 @@ def test_strict_non_bool_raises_validation_error(bad_strict: object) -> None:
     if bad_strict is not None:
         with pytest.raises(ValidationError, match="strict must be a bool"):
             provider.get_proxy(strict=bad_strict)  # type: ignore[arg-type]
+
+
+def test_param_relations_evaluate_after_yaml_defaults_applied(tmp_path: Path) -> None:
+    """Test requires and incompatible_with consider YAML default values before emitting credentials."""
+    yaml_content = """
+name: custom_default_rel
+supported_protocols: [http]
+common:
+  hosts: {default: proxy.example.com}
+  ports: {default: 8080}
+  auth_format:
+    target: username
+    param_order: [user, base_mode, needs_base, conflicts_base]
+    main_params:
+      user: {style: value_only}
+    extra_params:
+      base_mode:
+        style: kv
+        default: standard
+      needs_base:
+        style: kv
+        requires: [base_mode]
+      conflicts_base:
+        style: kv
+        incompatible_with: [base_mode]
+pools:
+  residential:
+    supported_extra_params: [base_mode, needs_base, conflicts_base]
+"""
+    cfg_path = tmp_path / "default_relations.yaml"
+    cfg_path.write_text(yaml_content, encoding="utf-8")
+
+    provider = RotatingProxyProvider.from_config(
+        cfg_path,
+        proxy_pool=ProxyPoolType.RESIDENTIAL,
+        username="u",
+        password="p",
+        strict=True,
+    )
+
+    ok_proxy = provider.get_proxy(extra_params={"needs_base": "yes"})
+    assert "base_mode-standard-needs_base-yes" in (ok_proxy.username or "")
+
+    with pytest.raises(
+        UnsupportedParameterError,
+        match="Parameters 'conflicts_base' and 'base_mode' cannot be used together",
+    ):
+        provider.get_proxy(extra_params={"conflicts_base": "1"})
+
+    with pytest.warns(
+        UnsupportedParameterWarning,
+        match="Parameters 'conflicts_base' and 'base_mode' cannot be used together",
+    ):
+        lenient_proxy = provider.get_proxy(
+            extra_params={"conflicts_base": "1"}, strict=False
+        )
+    assert "base_mode-standard-conflicts_base-1" in (lenient_proxy.username or "")
