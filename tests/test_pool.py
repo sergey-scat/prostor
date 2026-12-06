@@ -539,3 +539,21 @@ def test_from_file_wraps_value_error_into_validation_error(
 
     with pytest.raises(ValidationError, match="Failed to parse proxies from file"):
         StaticProxyPool.from_file(proxy_file)
+
+
+@pytest.mark.parametrize("field_name", ["loop", "consume", "ignore_invalid"])
+@pytest.mark.parametrize("bad_value", ["false", 1, None])
+def test_init_and_from_file_reject_non_bool_flags(
+    tmp_path: Path,
+    sample_proxies: list[ProxyServer],
+    field_name: str,
+    bad_value: object,
+) -> None:
+    """Test StaticProxyPool and from_file reject non-bool values for boolean flags."""
+    with pytest.raises(ValidationError, match=f"{field_name} must be a bool"):
+        StaticProxyPool(sample_proxies, **{field_name: bad_value})  # type: ignore[arg-type]
+
+    proxy_file = tmp_path / "proxies.txt"
+    proxy_file.write_text("http://1.1.1.1:8080\n", encoding="utf-8")
+    with pytest.raises(ValidationError, match=f"{field_name} must be a bool"):
+        StaticProxyPool.from_file(proxy_file, **{field_name: bad_value})  # type: ignore[arg-type]

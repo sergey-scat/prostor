@@ -206,9 +206,14 @@ def _add_port_targets(
     callback: Any,
 ) -> None:
     """Helper to dispatch ports to callback for endpoint extraction."""
+    explicit_protos = {
+        str(proto_name).lower() for proto_name in ports if proto_name != "default"
+    }
     if "default" in ports:
         default_port = int(ports["default"])
         for proto in protocols:
+            if proto in explicit_protos:
+                continue
             p_host = hosts.get(proto, hosts.get("default"))
             if p_host:
                 callback(pool_name, p_host, default_port, proto)
@@ -534,6 +539,12 @@ def _parse_json_secret(
         print(f"[WARN] Failed to parse PROXY_CREDENTIALS_JSON: {exc}", file=sys.stderr)
 
 
+_KNOWN_POOL_SUFFIXES = frozenset(
+    {"residential", "mobile", "datacenter", "isp", "default"}
+)
+_EXPECTED_POOL_SPLIT_PARTS = 2
+
+
 def _parse_env_vars(creds: dict[str, dict[str, dict[str, str]]]) -> None:
     """Helper to parse PROV_<NAME>_<POOL>_USER/PASS env variables."""
     for key, val in os.environ.items():
@@ -543,9 +554,14 @@ def _parse_env_vars(creds: dict[str, dict[str, dict[str, str]]]) -> None:
             if not pass_val:
                 continue
 
-            parts = prefix.split("_")
-            prov = parts[0]
-            pool = "_".join(parts[1:]) if len(parts) > 1 else "default"
+            parts = prefix.rsplit("_", 1)
+            if (
+                len(parts) == _EXPECTED_POOL_SPLIT_PARTS
+                and parts[1] in _KNOWN_POOL_SUFFIXES
+            ):
+                prov, pool = parts
+            else:
+                prov, pool = prefix, "default"
             creds.setdefault(prov, {})
             creds[prov][pool] = {"username": val, "password": pass_val}
 
@@ -927,6 +943,16 @@ def run_monitoring(cfg: MonitoringConfig) -> MonitoringSummary:
 
         if isinstance(data, dict):
             _check_single_provider(prov_name, data, ctx)
+        else:
+            summary.results.append(
+                CheckResult(
+                    "config",
+                    prov_name,
+                    yf.name,
+                    CheckStatus.FAIL,
+                    "Invalid YAML structure: expected dictionary root",
+                )
+            )
 
     if cfg.save_state and summary.updated_state:
         merged_state = {**known_state, **summary.updated_state}

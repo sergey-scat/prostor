@@ -615,20 +615,18 @@ def test_port_range_sticky_strategy_selects_port_in_range(tmp_path: Path) -> Non
 def test_port_range_sticky_invalid_range_raises_configuration_error(
     tmp_path: Path,
 ) -> None:
-    """Test port_range with min_port > max_port raises ConfigurationError."""
+    """Test port_range with min_port > max_port raises ConfigurationError at initialization."""
     bad_yaml = PORT_RANGE_YAML.replace("min_port: 10000", "min_port: 25000")
     config_file = tmp_path / "dataimpulse_bad_range.yaml"
     config_file.write_text(bad_yaml, encoding="utf-8")
 
-    provider = RotatingProxyProvider.from_config(
-        config_file,
-        proxy_pool=ProxyPoolType.RESIDENTIAL,
-        username="user1",
-        password="passw1",
-    )
-
     with pytest.raises(ConfigurationError, match="Invalid port range"):
-        provider.get_proxy(sticky=True)
+        RotatingProxyProvider.from_config(
+            config_file,
+            proxy_pool=ProxyPoolType.RESIDENTIAL,
+            username="user1",
+            password="passw1",
+        )
 
 
 def test_port_range_sticky_missing_bounds_raises_configuration_error(

@@ -3,6 +3,7 @@
 import math
 import re
 import threading
+import unicodedata
 from collections.abc import Callable
 from typing import Any, overload
 
@@ -141,7 +142,8 @@ def transform_underscore(value: Any) -> str:
 def transform_letters_underscore(value: Any) -> str:
     """Convert input string to contain only ASCII letters and underscores.
 
-    Replaces spaces and hyphens with underscores, removes any remaining
+    Transliterates Unicode diacritics to ASCII via NFKD normalization,
+    replaces spaces and hyphens with underscores, removes any remaining
     non-letter/non-underscore characters, collapses consecutive underscores,
     and strips leading or trailing underscores.
 
@@ -151,7 +153,12 @@ def transform_letters_underscore(value: Any) -> str:
     Returns:
         Cleaned string containing only ASCII letters and underscores.
     """
-    underscored = transform_underscore(value)
+    ascii_value = (
+        unicodedata.normalize("NFKD", str(value))
+        .encode("ascii", "ignore")
+        .decode("ascii")
+    )
+    underscored = transform_underscore(ascii_value)
     letters_only = _NON_LETTERS_UNDERSCORE_RE.sub("", underscored)
     return _MULTI_UNDERSCORE_RE.sub("_", letters_only).strip("_")
 

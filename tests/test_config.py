@@ -1720,3 +1720,188 @@ pools:
     assert cfg.common.auth_format is not None
     assert cfg.common.auth_format.main_params["state"].allowed_countries == ("us",)
     assert cfg.common.auth_format.extra_params["anon"].allowed_values == ("1",)
+
+
+def test_resolve_pool_config_sticky_partial_override_and_strategy_switch(
+    tmp_path: Path,
+) -> None:
+    """Test StickyConfig partial merge preserves base fields and strategy switch resets them."""
+    from prostor.config import _CONVERTER, _merge_rotation
+    from prostor.models import RotationConfig, StickyConfig
+
+    yaml_content = """
+name: custom_sticky_merge
+supported_protocols: [http]
+common:
+  hosts: {default: proxy.example.com}
+  ports: {default: 8080}
+  auth_format:
+    target: username
+    param_order: [user, session]
+    main_params:
+      user: {style: value_only}
+      session: {style: kv}
+  rotation:
+    sticky:
+      strategy: numeric_session_id
+      param_name: session
+      ip_lock:
+        session_key: locked_session
+pools:
+  residential:
+    rotation:
+      sticky:
+        min_session_id: 10
+        max_session_id: 20
+    supported_main_params: []
+  datacenter:
+    rotation:
+      sticky:
+        strategy: port_range
+        min_port: 10001
+        max_port: 10010
+    supported_main_params: []
+"""
+    config_file = tmp_path / "sticky_merge.yaml"
+    config_file.write_text(yaml_content, encoding="utf-8")
+    cfg = load_custom_provider_config(config_file)
+
+    res = resolve_pool_config(cfg, ProxyPoolType.RESIDENTIAL)
+    assert res.rotation.sticky is not None
+    assert res.rotation.sticky.strategy == StickyStrategy.NUMERIC_SESSION_ID
+    assert res.rotation.sticky.param_name == "session"
+    assert res.rotation.sticky.min_session_id == 10
+    assert res.rotation.sticky.max_session_id == 20
+    assert res.rotation.sticky.ip_lock == IpLockConfig(session_key="locked_session")
+
+    dc = resolve_pool_config(cfg, ProxyPoolType.DATACENTER)
+    assert dc.rotation.sticky is not None
+    assert dc.rotation.sticky.strategy == StickyStrategy.PORT_RANGE
+    assert dc.rotation.sticky.ip_lock is None
+
+    # Direct Python construction fallback (without explicit_fields) and non-dict hook fallback
+    base_rot = RotationConfig(
+        sticky=StickyConfig(strategy=StickyStrategy.PORT_RANGE, min_port=8001)
+    )
+    same_strat = RotationConfig(
+        sticky=StickyConfig(strategy=StickyStrategy.PORT_RANGE, max_port=9000)
+    )
+    diff_strat = RotationConfig(sticky=StickyConfig(strategy=StickyStrategy.SESSION_ID))
+    merged_same = _merge_rotation(base_rot, same_strat)
+    assert merged_same is not None and merged_same.sticky is not None
+    assert merged_same.sticky.min_port == 8001
+    assert merged_same.sticky.max_port == 9000
+    merged_diff = _merge_rotation(base_rot, diff_strat)
+    assert merged_diff is not None and merged_diff.sticky is not None
+    assert merged_diff.sticky.min_port is None
+
+    merged_from_none = _merge_rotation(RotationConfig(), diff_strat)
+    assert merged_from_none is not None and merged_from_none.sticky == diff_strat.sticky
+
+    with pytest.raises(TypeError):
+        _CONVERTER.structure("not_a_dict", StickyConfig)
+
+
+@pytest.mark.parametrize(
+    ("yaml_patch", "expected_msg"),
+    [
+        (
+            "param_order: [user, country, country, lifetime, session]",
+            "Duplicate token\\(s\\) in param_order",
+        ),
+        (
+            "min_lifetime: 2h\n        max_lifetime: 1h",
+            "min_lifetime cannot exceed max_lifetime",
+        ),
+        ("id_length: 0", "Sticky 'id_length' must be >= 1"),
+        (
+            "strategy: port_range\n      min_port: 0\n      max_port: 100",
+            "Invalid min_port=0",
+        ),
+        (
+            "strategy: port_range\n      min_port: 100\n      max_port: 70000",
+            "Invalid max_port=70000",
+        ),
+        (
+            "strategy: numeric_session_id\n      min_session_id: 0\n      max_session_id: 10",
+            "Invalid min_session_id=0",
+        ),
+        (
+            "strategy: numeric_session_id\n      min_session_id: 20\n      max_session_id: 10",
+            "Invalid numeric session ID range",
+        ),
+    ],
+)
+def test_resolve_pool_config_validates_schema_invariants(
+    tmp_path: Path, yaml_patch: str, expected_msg: str
+) -> None:
+    """Test resolve_pool_config enforces param_order uniqueness and bounds invariants."""
+    base_yaml = """
+name: custom_invariants
+supported_protocols: [http]
+common:
+  hosts: {default: proxy.example.com}
+  ports: {default: 8080}
+  auth_format:
+    target: username
+    param_order: [user, country, lifetime, session]
+    main_params:
+      user: {style: value_only}
+      country: {style: kv}
+      lifetime:
+        style: kv
+        converters: [timedelta_to_minutes]
+        min_lifetime: 1m
+        max_lifetime: 2h
+      session: {style: kv}
+  rotation:
+    sticky:
+      strategy: session_id
+      id_length: 8
+pools:
+  residential:
+    supported_main_params: [country, lifetime]
+"""
+    patched = base_yaml
+    if "param_order:" in yaml_patch:
+        patched = patched.replace(
+            "param_order: [user, country, lifetime, session]", yaml_patch
+        )
+    elif "min_lifetime:" in yaml_patch:
+        patched = patched.replace(
+            "min_lifetime: 1m\n        max_lifetime: 2h", yaml_patch
+        )
+    elif "id_length:" in yaml_patch:
+        patched = patched.replace("id_length: 8", yaml_patch)
+    else:
+        patched = patched.replace(
+            "strategy: session_id\n      id_length: 8", yaml_patch
+        )
+
+    config_file = tmp_path / "invariants.yaml"
+    config_file.write_text(patched, encoding="utf-8")
+    cfg = load_custom_provider_config(config_file)
+
+    with pytest.raises(ConfigurationError, match=expected_msg):
+        resolve_pool_config(cfg, ProxyPoolType.RESIDENTIAL)
+
+
+def test_pool_cache_prunes_dead_entries_on_gc(tmp_path: Path) -> None:
+    """Test _POOL_CACHE automatically removes entries when ProviderConfig is garbage collected."""
+    import gc
+
+    from prostor.config import _POOL_CACHE
+
+    config_file = tmp_path / "gc_cache.yaml"
+    config_file.write_text(SAMPLE_YAML_CONTENT, encoding="utf-8")
+
+    cfg = load_custom_provider_config(config_file)
+    resolve_pool_config(cfg, ProxyPoolType.RESIDENTIAL)
+    assert len(_POOL_CACHE) == 1
+
+    # Reload removes cfg from _CONFIG_CACHE; dropping cfg lets GC collect it and trigger cleanup
+    load_custom_provider_config(config_file, reload=True)
+    del cfg
+    gc.collect()
+
+    assert len(_POOL_CACHE) == 0

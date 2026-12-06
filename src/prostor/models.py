@@ -123,6 +123,9 @@ class StickyConfig:
     min_session_id: int | None = None
     max_session_id: int | None = None
     ip_lock: IpLockConfig | None = None
+    explicit_fields: frozenset[str] = attrs.field(
+        factory=frozenset, repr=False, eq=False, hash=False
+    )
 
 
 @attrs.define(frozen=True, slots=True)

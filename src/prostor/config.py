@@ -29,6 +29,7 @@ from prostor.models import (
     ProviderConfig,
     ResolvedPoolConfig,
     RotationConfig,
+    StickyConfig,
     StickyStrategy,
 )
 from prostor.types import ConfigPathInput
@@ -143,6 +144,17 @@ def _structure_provider_name(value: Any, _: Any) -> ProxyProviderName | str:
         return clean_name
 
 
+def _structure_sticky_config(
+    converter: cattrs.Converter, data: Any, type_: type[StickyConfig]
+) -> StickyConfig:
+    """Structure StickyConfig and record which fields were explicitly set in YAML."""
+    if isinstance(data, dict):
+        explicit = frozenset(str(k) for k in data if k != "explicit_fields")
+        cfg = converter.structure_attrs_fromdict(data, type_)
+        return attrs.evolve(cfg, explicit_fields=explicit)
+    return converter.structure_attrs_fromdict(data, type_)
+
+
 def _build_converter() -> cattrs.Converter:
     """Configure cattrs Converter for structuring provider specifications.
 
@@ -169,6 +181,9 @@ def _build_converter() -> cattrs.Converter:
     )
     converter.register_structure_hook(
         AuthFormatConfig, lambda d, t: _structure_auth_format_config(converter, d, t)
+    )
+    converter.register_structure_hook(
+        StickyConfig, lambda d, t: _structure_sticky_config(converter, d, t)
     )
 
     return converter
@@ -541,6 +556,60 @@ def _validate_param_relations_config(
     _detect_requires_cycles(all_params, provider_name, pool_type)
 
 
+_STICKY_MERGE_FIELDS = (
+    "strategy",
+    "param_name",
+    "id_length",
+    "min_port",
+    "max_port",
+    "min_session_id",
+    "max_session_id",
+    "ip_lock",
+)
+
+
+def _merge_sticky(base: StickyConfig, override: StickyConfig) -> StickyConfig:
+    """Merge base and override StickyConfig field-by-field when sharing the same strategy."""
+    if override.explicit_fields:
+        if (
+            "strategy" in override.explicit_fields
+            and override.strategy != base.strategy
+        ):
+            return override
+        merged_kwargs = {
+            field: getattr(override, field)
+            if field in override.explicit_fields
+            else getattr(base, field)
+            for field in _STICKY_MERGE_FIELDS
+        }
+        return StickyConfig(
+            **merged_kwargs,
+            explicit_fields=base.explicit_fields | override.explicit_fields,
+        )
+
+    if override.strategy != base.strategy:
+        return override
+
+    return StickyConfig(
+        strategy=override.strategy,
+        param_name=override.param_name,
+        id_length=override.id_length,
+        min_port=override.min_port if override.min_port is not None else base.min_port,
+        max_port=override.max_port if override.max_port is not None else base.max_port,
+        min_session_id=(
+            override.min_session_id
+            if override.min_session_id is not None
+            else base.min_session_id
+        ),
+        max_session_id=(
+            override.max_session_id
+            if override.max_session_id is not None
+            else base.max_session_id
+        ),
+        ip_lock=override.ip_lock if override.ip_lock is not None else base.ip_lock,
+    )
+
+
 def _merge_rotation(
     base: RotationConfig | None, override: RotationConfig | None
 ) -> RotationConfig | None:
@@ -563,7 +632,12 @@ def _merge_rotation(
         if override.rotation_flag is not None
         else base.rotation_flag
     )
-    merged_sticky = override.sticky if override.sticky is not None else base.sticky
+    if base.sticky is None:
+        merged_sticky = override.sticky
+    elif override.sticky is None:
+        merged_sticky = base.sticky
+    else:
+        merged_sticky = _merge_sticky(base.sticky, override.sticky)
 
     return RotationConfig(
         rotation_flag=merged_rotation_flag,
@@ -651,6 +725,107 @@ def _resolve_pool_chain(
     return [provider_config.common] + [provider_config.pools[t] for t in chain_types]
 
 
+_MIN_VALID_PORT = 1
+_MAX_VALID_PORT = 65535
+
+
+def _validate_int_bounds(
+    min_val: int | None,
+    max_val: int | None,
+    bounds: tuple[int, int | None],
+    labels: tuple[str, str, str],
+    context_label: str,
+) -> None:
+    """Validate optional min/max integer bounds."""
+    min_allowed, max_allowed = bounds
+    min_field, max_field, range_label = labels
+    for field_name, val in ((min_field, min_val), (max_field, max_val)):
+        if val is not None and (
+            val < min_allowed or (max_allowed is not None and val > max_allowed)
+        ):
+            raise ConfigurationError(f"Invalid {field_name}={val} in {context_label}.")
+    if min_val is not None and max_val is not None and min_val > max_val:
+        raise ConfigurationError(
+            f"Invalid {range_label} [{min_val}, {max_val}] in {context_label}."
+        )
+
+
+def _validate_sticky_invariants(
+    sticky: StickyConfig | None, context_label: str
+) -> None:
+    """Validate sticky session configuration bounds and lengths."""
+    if sticky is None:
+        return
+    if sticky.strategy == StickyStrategy.SESSION_ID and sticky.id_length < 1:
+        raise ConfigurationError(
+            f"Sticky 'id_length' must be >= 1 in {context_label}, got {sticky.id_length}."
+        )
+    _validate_int_bounds(
+        sticky.min_port,
+        sticky.max_port,
+        (_MIN_VALID_PORT, _MAX_VALID_PORT),
+        ("min_port", "max_port", "port range"),
+        context_label,
+    )
+    _validate_int_bounds(
+        sticky.min_session_id,
+        sticky.max_session_id,
+        (1, None),
+        ("min_session_id", "max_session_id", "numeric session ID range"),
+        context_label,
+    )
+
+
+def _validate_resolved_pool_invariants(
+    auth_format: AuthFormatConfig,
+    rotation: RotationConfig,
+    provider_name: str,
+    pool_type: str,
+) -> None:
+    """Validate structural invariants on resolved auth_format and rotation config."""
+    context_label = f"provider '{provider_name}', pool '{pool_type}'"
+
+    seen_order: set[str] = set()
+    duplicates: list[str] = []
+    for token in auth_format.param_order:
+        if token in seen_order and token not in duplicates:
+            duplicates.append(token)
+        seen_order.add(token)
+    if duplicates:
+        dup_str = ", ".join(duplicates)
+        raise ConfigurationError(
+            f"Duplicate token(s) in param_order for {context_label}: {dup_str}."
+        )
+
+    for param_name, rule in auth_format.all_params.items():
+        if (
+            rule.min_lifetime is not None
+            and rule.max_lifetime is not None
+            and rule.min_lifetime > rule.max_lifetime
+        ):
+            raise ConfigurationError(
+                f"Invalid lifetime range for parameter '{param_name}' in {context_label}: "
+                "min_lifetime cannot exceed max_lifetime."
+            )
+
+    _validate_sticky_invariants(rotation.sticky, context_label)
+
+
+def _make_pool_cache_ref(
+    provider_config: ProviderConfig,
+    pool_cache_key: tuple[int, ProxyPoolType],
+) -> weakref.ref[ProviderConfig]:
+    """Create a weakref that removes the cache entry when provider_config is collected."""
+
+    def _cleanup(ref: weakref.ref[ProviderConfig]) -> None:
+        with _CONFIG_LOCK:
+            entry = _POOL_CACHE.get(pool_cache_key)
+            if entry is not None and entry[0] is ref:
+                del _POOL_CACHE[pool_cache_key]
+
+    return weakref.ref(provider_config, _cleanup)
+
+
 def resolve_pool_config(
     provider_config: ProviderConfig, pool_type: ProxyPoolType
 ) -> ResolvedPoolConfig:
@@ -731,6 +906,12 @@ def resolve_pool_config(
             str(provider_config.name),
             pool_type.value,
         )
+        _validate_resolved_pool_invariants(
+            auth_format,
+            rotation,
+            str(provider_config.name),
+            pool_type.value,
+        )
 
         resolved = ResolvedPoolConfig(
             ports=merged_pool.ports,
@@ -740,7 +921,10 @@ def resolve_pool_config(
             supported_extra_params=supported_extra_params,
             hosts=merged_pool.hosts,
         )
-        _POOL_CACHE[pool_cache_key] = (weakref.ref(provider_config), resolved)
+        _POOL_CACHE[pool_cache_key] = (
+            _make_pool_cache_ref(provider_config, pool_cache_key),
+            resolved,
+        )
         return resolved
 
 

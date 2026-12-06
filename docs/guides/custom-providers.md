@@ -193,7 +193,7 @@ Converters transform input Python values into provider-formatted strings:
 - `uppercase`: Converts string to upper case (`"us"` → `"US"`).
 - `titlecase`: Converts string to title case (`"new york"` → `"New York"`).
 - `underscore`: Replaces spaces and hyphens with underscores (`"New York"` → `"New_York"`).
-- `letters_underscore`: Replaces spaces and hyphens with underscores and strips all non-ASCII-letter characters (`"St. Louis"` → `"St_Louis"`).
+- `letters_underscore`: Transliterates diacritics to ASCII via NFKD, replaces spaces and hyphens with underscores, and strips remaining non-ASCII-letter characters (`"São Paulo"` → `"Sao_Paulo"`, `"St. Louis"` → `"St_Louis"`).
 - `compact`: Removes spaces, hyphens, and underscores (`"New York"` → `"newyork"`).
 - `dot`: Replaces spaces, hyphens, and underscores with dots (`"New York"` → `"New.York"`).
 - `hyphen`: Replaces spaces and underscores with hyphens (`"New York"` → `"New-York"`).

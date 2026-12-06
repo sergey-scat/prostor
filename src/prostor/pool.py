@@ -17,7 +17,7 @@ from proxy_string import (
 from prostor.enums import RotationStrategy
 from prostor.exceptions import PoolExhaustedError, ValidationError
 from prostor.types import ConfigPathInput, ProtocolInput, RotationStrategyInput
-from prostor.validators import validate_protocol
+from prostor.validators import validate_bool, validate_protocol
 
 
 def _normalize_strategy(strategy: RotationStrategyInput) -> RotationStrategy:
@@ -139,15 +139,20 @@ class StaticProxyPool:
         resolved_protocol = (
             validate_protocol(protocol) if protocol is not None else None
         )
+        validated_loop = validate_bool(loop, field_name="loop")
+        validated_consume = validate_bool(consume, field_name="consume")
+        validated_ignore_invalid = validate_bool(
+            ignore_invalid, field_name="ignore_invalid"
+        )
         unique_proxies = _parse_proxies(
             proxies,
             resolved_protocol=resolved_protocol,
             string_format=string_format,
-            ignore_invalid=ignore_invalid,
+            ignore_invalid=validated_ignore_invalid,
         )
 
-        self._loop = bool(loop)
-        self._consume = bool(consume)
+        self._loop = validated_loop
+        self._consume = validated_consume
 
         self._initial: tuple[ProxyServer, ...] = tuple(unique_proxies)
         self._initial_set: frozenset[ProxyServer] = frozenset(unique_proxies)
@@ -205,6 +210,11 @@ class StaticProxyPool:
         resolved_protocol = (
             validate_protocol(protocol) if protocol is not None else None
         )
+        resolved_loop = validate_bool(loop, field_name="loop")
+        resolved_consume = validate_bool(consume, field_name="consume")
+        resolved_ignore_invalid = validate_bool(
+            ignore_invalid, field_name="ignore_invalid"
+        )
         resolved_path = Path(file_path)
 
         try:
@@ -214,7 +224,7 @@ class StaticProxyPool:
                     string_format=string_format,
                     protocol=resolved_protocol,
                     encoding=encoding,
-                    ignore_invalid=ignore_invalid,
+                    ignore_invalid=resolved_ignore_invalid,
                 )
             )
         except UnicodeError:
@@ -227,8 +237,8 @@ class StaticProxyPool:
         return cls(
             proxies,
             strategy=resolved_strategy,
-            loop=loop,
-            consume=consume,
+            loop=resolved_loop,
+            consume=resolved_consume,
         )
 
     @property

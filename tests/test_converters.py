@@ -131,13 +131,16 @@ def test_transform_underscore_correct_result(input_value: str, expected: str) ->
         ("New  York", "New_York"),
         ("  _City 123_  ", "City"),
         ("already_underscore", "already_underscore"),
+        ("São Paulo", "Sao_Paulo"),
+        ("Zürich", "Zurich"),
+        ("Montréal", "Montreal"),
         ("12345", ""),
     ],
 )
 def test_transform_letters_underscore_correct_result(
     input_value: str, expected: str
 ) -> None:
-    """Test transform_letters_underscore keeps only ASCII letters and underscores."""
+    """Test transform_letters_underscore transliterates diacritics and keeps ASCII letters and underscores."""
     assert transform_letters_underscore(input_value) == expected
 
 

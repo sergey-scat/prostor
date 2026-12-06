@@ -10,7 +10,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
 [![Type Checked: ty](https://img.shields.io/badge/type%20checked-ty-blueviolet.svg)](https://github.com/astral-sh/ty)
-[![Tests](https://img.shields.io/badge/tests-1012%20passed-success.svg)](https://github.com/sergey-scat/prostor)
+[![Tests](https://img.shields.io/badge/tests-1035%20passed-success.svg)](https://github.com/sergey-scat/prostor)
 [![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)](https://github.com/sergey-scat/prostor)
 
 A clean, declarative, high-performance Python library for generating rotating and sticky proxy connection strings and data objects. Seamlessly switch between proxy providers with **zero changes** to your scraping and automation logic.
@@ -25,7 +25,7 @@ Different rotating proxy providers (Byteful, Oxylabs, IPRoyal, DataImpulse, SOAX
 - **Separators & Delimiters**: Providers use `-`, `_`, `;`, `.`, or combinations like `__` and `;`.
 - **Formatting Styles**: Key-value pairs (`country-us`, `cr.us`, `cc-US`), positional tokens (`user-us-rotate`), or custom prefixes (`customer-`, `user-`, `network-mob-`).
 - **Session Durations**: Different units and formats—minutes, seconds, duration flags (`rotate-timed_3600`, `sesstime-10`, `sessttl.60`, `2h`).
-- **Sticky Session Strategies**: Random session IDs (varying lengths from 4 to 16 characters) vs. dynamic gateway port ranges (e.g. `8001–63000` or `10001–63000`).
+- **Sticky Session Strategies**: Random session IDs (8 characters across built-in providers, configurable for custom providers) vs. dynamic gateway port ranges (e.g. `8001–63000` or `10001–63000`).
 - **Geographic Formatting**: Lowercase vs uppercase ISO codes (`us` vs `US`), short region codes vs full state names (`ny` vs `us_new_york`), compact city strings (`newyork` vs `new_york`).
 
 Switching proxy providers usually forces developers to rewrite networking code, reformat connection strings, and debug subtle authentication bugs.

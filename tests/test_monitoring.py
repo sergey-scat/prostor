@@ -52,10 +52,10 @@ def test_extract_endpoints_from_yaml_with_common_and_pools_returns_deduplicated_
 
     target_tuples = [(t.host, t.port, t.protocol, t.pool) for t in targets]
     assert ("gate.example.com", 8000, "http", "common") in target_tuples
-    assert ("gate.example.com", 8000, "socks5", "common") in target_tuples
+    assert ("gate.example.com", 8000, "socks5", "common") not in target_tuples
     assert ("gate.example.com", 8001, "socks5", "common") in target_tuples
     assert ("dc.example.com", 9000, "http", "datacenter") in target_tuples
-    assert ("dc.example.com", 9000, "socks5", "datacenter") in target_tuples
+    assert ("dc.example.com", 8001, "socks5", "datacenter") in target_tuples
 
 
 @pytest.mark.parametrize(
@@ -374,3 +374,44 @@ def test_check_providers_version_flag(
     assert exc_info.value.code == 0
     captured = capsys.readouterr()
     assert "v1.1.0" in captured.out
+
+
+def test_parse_env_vars_supports_underscored_provider_names(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Test _parse_env_vars handles provider names containing underscores."""
+    monkeypatch.setenv("PROV_MY_CUSTOM_RESIDENTIAL_USER", "cust_u")
+    monkeypatch.setenv("PROV_MY_CUSTOM_RESIDENTIAL_PASSWORD", "cust_p")
+    monkeypatch.setenv("PROV_MY_OTHER_USER", "other_u")
+    monkeypatch.setenv("PROV_MY_OTHER_PASSWORD", "other_p")
+
+    creds_map = load_credentials_mapping()
+    assert get_credentials_for_provider_pool(creds_map, "my_custom", "residential") == {
+        "username": "cust_u",
+        "password": "cust_p",
+    }
+    assert get_credentials_for_provider_pool(creds_map, "my_other", "residential") == {
+        "username": "other_u",
+        "password": "other_p",
+    }
+
+
+def test_run_monitoring_non_dict_yaml_records_failure(tmp_path: Path) -> None:
+    """Test run_monitoring records CheckStatus.FAIL when YAML root is not a dictionary."""
+    from scripts.check_providers import MonitoringConfig, run_monitoring
+
+    assets_dir = tmp_path / "providers"
+    assets_dir.mkdir()
+    (assets_dir / "empty.yaml").write_text("- not-a-dict\n", encoding="utf-8")
+
+    cfg = MonitoringConfig(
+        assets_dir=assets_dir,
+        state_file=tmp_path / "state.json",
+        skip_docs=True,
+        skip_network=True,
+    )
+    summary = run_monitoring(cfg)
+    assert summary.has_failures is True
+    assert len(summary.results) == 1
+    assert summary.results[0].status == CheckStatus.FAIL
+    assert "expected dictionary root" in summary.results[0].message

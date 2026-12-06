@@ -76,10 +76,7 @@ pools:
   residential:
     supported_main_params: [country, state, city, zip_code, asn]
     rotation:
-      rotation_flag: true
       sticky:
-        strategy: numeric_session_id
-        param_name: session
         min_session_id: 1
         max_session_id: 99999999
   datacenter:
