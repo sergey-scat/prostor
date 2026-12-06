@@ -14,13 +14,45 @@ NodeMaven provides high-IP-quality Residential and Mobile proxies with built-in 
 
 ## Pools & Connection Summary
 
-| Pool | Enum | Protocols | Sticky Mode | Lifetime | IP Lock | Gateway (`host:port`) |
-|---|---|---|---|---|---|---|
-| Residential | `ProxyPoolType.RESIDENTIAL` | HTTP, SOCKS5 | Session ID (8 chars) | 1m – 24h | ✅ (`-norotate-true`) | `gate.nodemaven.com:8080` (HTTP), `:1080` (SOCKS5) |
-| Mobile | `ProxyPoolType.MOBILE` | HTTP, SOCKS5 | Session ID (8 chars) | 1m – 24h | ✅ (`-norotate-true`) | `gate.nodemaven.com:8080` (HTTP), `:1080` (SOCKS5) |
+| Pool | Enum | Sticky Mode | Lifetime | IP Lock | Gateway (`host:port`) |
+|---|---|---|---|---|---|
+| Residential | `ProxyPoolType.RESIDENTIAL` | Session ID (8 chars) | 1m – 24h | ✅ (`-norotate-true`) | `gate.nodemaven.com:8080` (HTTP), `:1080` (SOCKS5) |
+| Mobile | `ProxyPoolType.MOBILE` | Session ID (8 chars) | 1m – 24h | ✅ (`-norotate-true`) | `gate.nodemaven.com:8080` (HTTP), `:1080` (SOCKS5) |
 
 !!! info "Static Proxy Lists"
     NodeMaven also offers static **ISP** proxy lists. Export them from your dashboard and manage rotation with [`StaticProxyPool`](../guides/static-pools.md).
+
+---
+
+## Supported Protocols
+
+| Pool | HTTP | HTTPS | SOCKS5 (TCP) | SOCKS5 (UDP) | MASQUE |
+|---|---|---|---|---|---|
+| Residential | ✅ | ❌ | ✅ | ✅* | ❌ |
+| Mobile | ✅ | ❌ | ✅ | ❌ | ❌ |
+
+*\* Requires enabling the **Enable UDP support** toggle in the NodeMaven dashboard for Residential SOCKS5.*
+
+---
+
+## Alternative Hosts & Ports
+
+- **Hosts:** `gate.nodemaven.com` (single global gateway).
+- **Alternative Port Ranges:**
+  - **HTTP:** `8080` (default), `8080–9080`, `32000–33000`
+  - **SOCKS5:** `1080` (default), `1080–2080`, `42000–43000`
+
+```python
+from prostor import ProxyPoolType, ProxyProviderName, RotatingProxyProvider
+
+provider = RotatingProxyProvider(
+    provider_name=ProxyProviderName.NODEMAVEN,
+    proxy_pool=ProxyPoolType.RESIDENTIAL,
+    username="my_user",
+    password="my_pass",
+    port_override=32005,  # Alternative HTTP port in 32000–33000
+)
+```
 
 ---
 
@@ -99,7 +131,7 @@ NodeMaven provides high-IP-quality Residential and Mobile proxies with built-in 
 
 ## Official Resources
 
-- [NodeMaven Docs Index](https://docs.nodemaven.com/llms.txt)
-- [Proxy String Format](https://docs.nodemaven.com/residential-mobile/proxy-string.md)
-- [ISP & ZIP Targeting](https://docs.nodemaven.com/residential-mobile/isp-and-zip-targeting.md)
-- [IP Filter Modes](https://docs.nodemaven.com/residential-mobile/ip-filter-modes.md)
+- [NodeMaven Documentation](https://docs.nodemaven.com/)
+- [Proxy String Format](https://docs.nodemaven.com/residential-mobile/proxy-string)
+- [ISP & ZIP Targeting](https://docs.nodemaven.com/residential-mobile/isp-and-zip-targeting)
+- [IP Filter Modes](https://docs.nodemaven.com/residential-mobile/ip-filter-modes)

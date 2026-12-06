@@ -11,10 +11,38 @@ SOAX provides Residential and Mobile proxy pools via a single gateway (`proxy.so
 
 ## Pools & Connection Summary
 
-| Pool | Enum | Protocols | Sticky Mode | Lifetime | IP Lock | Gateway (`host:port`) |
-|---|---|---|---|---|---|---|
-| Residential | `ProxyPoolType.RESIDENTIAL` | HTTP, HTTPS, SOCKS5 | Session ID (8 chars) | 10s – 7d | ✅ (`-bind-node`) | `proxy.soax.com:1337` |
-| Mobile | `ProxyPoolType.MOBILE` | HTTP, HTTPS, SOCKS5 | Session ID (8 chars) | 10s – 7d | ✅ (`-bind-node`) | `proxy.soax.com:1337` |
+| Pool | Enum | Sticky Mode | Lifetime | IP Lock | Gateway (`host:port`) |
+|---|---|---|---|---|---|
+| Residential | `ProxyPoolType.RESIDENTIAL` | Session ID (8 chars) | 10s – 7d | ✅ (`-bind-node`) | `proxy.soax.com:1337` |
+| Mobile | `ProxyPoolType.MOBILE` | Session ID (8 chars) | 10s – 7d | ✅ (`-bind-node`) | `proxy.soax.com:1337` |
+
+---
+
+## Supported Protocols
+
+| Pool | HTTP | HTTPS | SOCKS5 (TCP) | SOCKS5 (UDP) | MASQUE |
+|---|---|---|---|---|---|
+| Residential | ✅ | ✅ | ✅ | ✅ | ❌ |
+| Mobile | ✅ | ✅ | ✅ | ✅ | ❌ |
+
+---
+
+## Alternative Hosts & Ports
+
+- **Hosts:** `proxy.soax.com` (unified gateway).
+- **Alternative Ports:** Default is `1337`; SOAX also supports multi-port configurations starting from `9000` (`9000`, `9001`, `9002`, ...) assigned in your dashboard.
+
+```python
+from prostor import ProxyPoolType, ProxyProviderName, RotatingProxyProvider
+
+provider = RotatingProxyProvider(
+    provider_name=ProxyProviderName.SOAX,
+    proxy_pool=ProxyPoolType.RESIDENTIAL,
+    username=None,
+    password="my_pass",
+    port_override=9000,
+)
+```
 
 ---
 
@@ -82,7 +110,7 @@ SOAX provides Residential and Mobile proxy pools via a single gateway (`proxy.so
 
 ## Official Resources
 
-- [SOAX Docs Index](https://developers.soax.com/llms.txt)
-- [Authentication Guide](https://developers.soax.com/getting-started/authentication.md)
-- [Residential Proxies](https://developers.soax.com/proxies/residential.md)
-- [Mobile Proxies](https://developers.soax.com/proxies/mobile.md)
+- [SOAX Documentation](https://developers.soax.com/)
+- [Authentication Guide](https://developers.soax.com/getting-started/authentication)
+- [Residential Proxies](https://developers.soax.com/proxies/residential)
+- [Mobile Proxies](https://developers.soax.com/proxies/mobile)

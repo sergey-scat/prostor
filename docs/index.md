@@ -103,7 +103,7 @@ flowchart TD
 - **Dual Sticky Session Support**: Transparent handling of both session ID generation (cryptographically secure) and dynamic gateway port-range allocation.
 - **Strict Sticky IP Lock (`ip_lock=True`)**: Enforce hard sticky sessions that prevent proxy providers from silently switching exit nodes when an IP disconnects. Supported via alternative session keys (Decodo, OxyLabs, Evomi) or suffix flags (SOAX, NodeMaven, IPRoyal).
 - **Fail-Fast by Default & Graceful Fallback**: Strict validation (`strict=True`) prevents silent targeting misconfigurations in production by raising `UnsupportedParameterError`. Lenient mode (`strict=False`) emits `UnsupportedParameterWarning` and safely omits unsupported targeting features.
-- **Log-Safe Credentials & Client Adapters**: Built-in `ProxyServer` automatically masks passwords (`'***'`) and provides `.prepare_for(...)` adapters for popular networking libraries.
+- **Log-Safe Credentials & Client Adapters**: Built-in [`ProxyServer`](https://github.com/sergey-scat/proxy-string) automatically masks passwords (`'***'`) and provides `.prepare_for(...)` adapters for popular networking libraries.
 - **Declarative, DRY & Extensible**: Provider rules are defined in YAML with deep dictionary merging and pool inheritance (`extends`). Add or customize providers without code duplication.
 
 ---

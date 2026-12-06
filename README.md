@@ -17,7 +17,7 @@ Generate rotating and sticky proxy connection strings across **11 major proxy pr
 - **Zero-Code Provider Switching:** Change `provider_name` and credentials — keep all geo, sticky, and client logic intact.
 - **Strict or Graceful Validation:** Fail fast on unsupported options (`strict=True`), or degrade gracefully with warnings (`strict=False`).
 - **ISO 3166 Geo & Network Targeting:** Country, state, city, ZIP, continent, ASN, OS fingerprinting, and strict `ip_lock=True`.
-- **Client-Ready Output:** Returns log-safe `ProxyServer` objects with `.prepare_for("requests" | "playwright" | ...)` adapters.
+- **Client-Ready Output:** Returns log-safe [`ProxyServer`](https://github.com/sergey-scat/proxy-string) objects with `.prepare_for("requests" | "playwright" | ...)` adapters.
 - **Static Pools Included:** Thread-safe `StaticProxyPool` with round-robin/random rotation and dead-proxy quarantine.
 - **Declarative & Zero I/O:** YAML-driven configs, pool inheritance (`extends`), custom YAML loading, and `attrs`/`cattrs` speed.
 
@@ -117,21 +117,21 @@ response = requests.get(
 
 ### 2. Technical Capabilities Matrix
 
-| Provider | HTTPS | Country<br>State<br>City<br>ZIP | Continent | ASN | OS | IPv | Sticky | Lifetime | IP Lock | Extra Params |
-|---|---|---|---|---|---|---|---|---|---|---|
-| [**Byteful**](https://byteful.com/?ref=prostor) | ✅ | ✅<br>✅†<br>✅<br>✅ | ❌ | ✅ | ✅ | ❌ | Session ID | ✅ | ❌ | 1 |
-| [**DataImpulse**](https://dataimpulse.com/?aff=4d3164d8-b6af-4603-976e-048161ae0b24) | ✅ | ✅<br>✅†<br>✅<br>✅ | ❌ | ✅ | ❌ | ❌ | Session ID | ✅ | ❌ | 8 |
-| [Decodo](https://decodo.com) | ✅ | ✅<br>✅†<br>✅<br>✅*† | ✅* | ✅ | ✅* | ✅* | ID / Port | ✅* | ✅* | 1 |
-| [**Evomi**](https://evomi.com?p=BIZ1SE6CYP) | ✅ | ✅<br>✅\*<br>✅*<br>✅* | ✅ | ✅* | ✅* | ❌ | Session ID | ✅ | ✅ | 14 |
-| [**IPRoyal**](https://iproyal.com/?r=prostor) | ✅ | ✅<br>✅†<br>✅<br>❌ | ✅ | ❌ | ❌ | ❌ | Session ID | ✅ | ✅ | 7 |
-| [**NodeMaven**](https://nodemaven.com/?a_aid=prostor) | ❌ | ✅<br>✅<br>✅<br>✅† | ❌ | ❌ | ❌ | ✅ | Session ID | ✅ | ✅ | 4 |
-| [**OxyLabs**](https://oxylabs.go2cloud.org/aff_c?offer_id=7&aff_id=2905) | ✅ | ✅<br>✅\*†<br>✅\*<br>✅* | ✅* | ✅* | ✅* | ✅* | ID / Port | ✅* | ✅* | 2 |
-| [**PacketStream**](https://packetstream.io/?psr=8s7wvgpa2z) | ✅ | ✅<br>❌<br>❌<br>❌ | ❌ | ❌ | ❌ | ❌ | Session ID | ❌ | ❌ | 0 |
-| [**Proxy-Seller**](https://proxy-seller.com/?partner=A29EF0BC2E704535) | ❌ | ✅<br>❌<br>✅<br>✅ | ❌ | ✅ | ❌ | ❌ | Session ID | ✅ | ❌ | 2 |
-| [SOAX](https://soax.com) | ✅ | ✅<br>✅<br>✅<br>✅ | ❌ | ✅ | ❌ | ❌ | Session ID | ✅ | ✅ | 5 |
-| [**WebShare**](https://www.webshare.io/?referral_code=358msnl766yi) | ❌ | ✅<br>✅\*†<br>✅*<br>✅*† | ❌ | ✅* | ❌ | ❌ | Numeric ID | ❌ | ❌ | 0 |
+| Provider | Country<br>State<br>City<br>ZIP | Continent | ASN | OS | IPv | Sticky | Lifetime | IP Lock | Extra Params |
+|---|---|---|---|---|---|---|---|---|---|
+| [**Byteful**](https://byteful.com/?ref=prostor) | ✅<br>✅†<br>✅<br>✅ | ❌ | ✅ | ✅ | ❌ | Session ID | ✅ | ❌ | 1 |
+| [**DataImpulse**](https://dataimpulse.com/?aff=4d3164d8-b6af-4603-976e-048161ae0b24) | ✅<br>✅†<br>✅<br>✅ | ❌ | ✅ | ❌ | ❌ | Session ID | ✅ | ❌ | 8 |
+| [Decodo](https://decodo.com) | ✅<br>✅†<br>✅<br>✅*† | ✅* | ✅ | ✅* | ✅* | ID / Port | ✅* | ✅* | 1 |
+| [**Evomi**](https://evomi.com?p=BIZ1SE6CYP) | ✅<br>✅\*<br>✅\*<br>✅* | ✅ | ✅* | ✅* | ❌ | Session ID | ✅ | ✅ | 14 |
+| [**IPRoyal**](https://iproyal.com/?r=prostor) | ✅<br>✅†<br>✅<br>❌ | ✅ | ❌ | ❌ | ❌ | Session ID | ✅ | ✅ | 7 |
+| [**NodeMaven**](https://nodemaven.com/?a_aid=prostor) | ✅<br>✅<br>✅<br>✅† | ❌ | ❌ | ❌ | ✅ | Session ID | ✅ | ✅ | 4 |
+| [**OxyLabs**](https://oxylabs.go2cloud.org/aff_c?offer_id=7&aff_id=2905) | ✅<br>✅\*†<br>✅\*<br>✅* | ✅* | ✅* | ✅* | ✅* | ID / Port | ✅* | ✅* | 2 |
+| [**PacketStream**](https://packetstream.io/?psr=8s7wvgpa2z) | ✅<br>❌<br>❌<br>❌ | ❌ | ❌ | ❌ | ❌ | Session ID | ❌ | ❌ | 0 |
+| [**Proxy-Seller**](https://proxy-seller.com/?partner=A29EF0BC2E704535) | ✅<br>❌<br>✅<br>✅ | ❌ | ✅ | ❌ | ❌ | Session ID | ✅ | ❌ | 2 |
+| [SOAX](https://soax.com) | ✅<br>✅<br>✅<br>✅ | ❌ | ✅ | ❌ | ❌ | Session ID | ✅ | ✅ | 5 |
+| [**WebShare**](https://www.webshare.io/?referral_code=358msnl766yi) | ✅<br>✅\*†<br>✅\*<br>✅*† | ❌ | ✅* | ❌ | ❌ | Numeric ID | ❌ | ❌ | 0 |
 
-*All providers support HTTP and SOCKS5 protocols.<br> \* Availability varies by proxy pool (e.g., Residential vs. Datacenter/ISP).<br> † Restricted to US only.<br> See the [Supported Providers Reference](https://sergey-scat.github.io/prostor/providers/) for pool-level details, `extra_params`, and lifetime bounds.*
+*\* Availability varies by proxy pool (e.g., Residential vs. Datacenter/ISP).<br> † Restricted to US only.<br> See the [Supported Providers Reference](https://sergey-scat.github.io/prostor/providers/) for supported protocols (`HTTP`, `HTTPS`, `SOCKS5 TCP/UDP`, `MASQUE`), pool-level details, `extra_params`, and lifetime bounds.*
 
 ---
 

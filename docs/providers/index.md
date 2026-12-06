@@ -29,69 +29,143 @@ Click any provider name to view its full capability card, pool hosts/ports, para
 | [SOAX](soax.md) | `soax` | Res, Mob | — | Flexible network switching (`res_mob`) & request-count rotation | [Website →](https://soax.com) |
 | [WebShare](webshare.md) | `webshare` | Res, DC, ISP | DC, ISP | High-volume Datacenter/ISP & numeric sticky ranges | [Sign up →](https://www.webshare.io/?referral_code=358msnl766yi) |
 
-*`Rotating Pools` work via `RotatingProxyProvider`; `Static Pools` (exported proxy lists) work via [`StaticProxyPool`](../guides/static-pools.md).*
+*`Rotating Pools` work via `RotatingProxyProvider`; `Static Pools` (exported proxy lists) work via [`StaticProxyPool`](../guides/static-pools.md).*<br>
 *\* IPRoyal Mobile rotating proxies are available from the provider, but not yet configured in `RotatingProxyProvider` due to limited official documentation.*
+
+---
+
+## Supported Protocols
+
+> *Note: `RotatingProxyProvider` currently generates connection strings for `HTTP`, `HTTPS`, and `SOCKS5` (`TCP`). `SOCKS5 (UDP)` and `MASQUE` reflect native provider-side gateway capabilities.*<br>
+> *\* Availability depends on proxy pool or requires manual enablement (e.g. DataImpulse requires KYC approval; NodeMaven Residential requires dashboard toggle).*
+
+| Provider | HTTP | HTTPS | SOCKS5 (TCP) | SOCKS5 (UDP) | MASQUE |
+|---|---|---|---|---|---|
+| [Byteful](byteful.md) | ✅ | ✅ | ✅ | ✅* | ❌ |
+| [DataImpulse](dataimpulse.md) | ✅ | ✅ | ✅ | ✅* | ❌ |
+| [Decodo](decodo.md) | ✅ | ✅ | ✅ | ✅ | ✅* |
+| [Evomi](evomi.md) | ✅ | ✅ | ✅ | ✅* | ❌ |
+| [IPRoyal](iproyal.md) | ✅ | ✅ | ✅ | ❌ | ❌ |
+| [NodeMaven](nodemaven.md) | ✅ | ❌ | ✅ | ✅* | ❌ |
+| [OxyLabs](oxylabs.md) | ✅ | ✅ | ✅ | ✅ | ✅* |
+| [PacketStream](packetstream.md) | ✅ | ✅ | ✅ | ❌ | ❌ |
+| [Proxy-Seller](proxyseller.md) | ✅ | ❌ | ✅ | ✅ | ❌ |
+| [SOAX](soax.md) | ✅ | ✅ | ✅ | ✅ | ❌ |
+| [WebShare](webshare.md) | ✅ | ❌ | ✅ | ❌ | ❌ |
 
 ---
 
 ## Technical Capabilities by Pool
 
-> *All providers support **HTTP** and **SOCKS5** protocols.*
 > *† Restricted to US (`country="US"`) only.*
 
 ### Residential Pool
 
 All 11 built-in providers support the `ProxyPoolType.RESIDENTIAL` pool.
 
-| Provider | HTTPS | Country / State / City / ZIP | Continent | ASN | OS | IPv | Sticky | Lifetime | IP Lock | Extra Params |
-|---|---|---|---|---|---|---|---|---|---|---|
-| [Byteful](byteful.md) | ✅ | ✅ / ✅† / ✅ / ✅ | ❌ | ✅ | ✅ | ❌ | Session ID | 1m – 24h | ❌ | 1 |
-| [DataImpulse](dataimpulse.md) | ✅ | ✅ / ✅† / ✅ / ✅ | ❌ | ✅ | ❌ | ❌ | Session ID | 1m – 120m | ❌ | 8 |
-| [Decodo](decodo.md) | ✅ | ✅ / ✅† / ✅ / ✅† | ✅ | ✅ | ✅ | ✅ | Session ID | 1m – 24h | ✅ | 1 |
-| [Evomi](evomi.md) | ✅ | ✅ / ✅ / ✅ / ✅ | ✅ | ✅ | ✅ | ❌ | Session ID | 1m – 24h | ✅ | 14 |
-| [IPRoyal](iproyal.md) | ✅ | ✅ / ✅† / ✅ / ❌ | ✅ | ❌ | ❌ | ❌ | Session ID | 1s – 7d | ✅ | 7 |
-| [NodeMaven](nodemaven.md) | ❌ | ✅ / ✅ / ✅ / ✅† | ❌ | ❌ | ❌ | ✅ | Session ID | 1m – 24h | ✅ | 3 |
-| [OxyLabs](oxylabs.md) | ✅ | ✅ / ✅† / ✅ / ✅† | ✅ | ✅ | ✅ | ✅ | Session ID | 1m – 24h | ✅ | 2 |
-| [PacketStream](packetstream.md) | ✅ | ✅ / ❌ / ❌ / ❌ | ❌ | ❌ | ❌ | ❌ | Session ID | ❌ | ❌ | 0 |
-| [Proxy-Seller](proxyseller.md) | ❌ | ✅ / ❌ / ✅ / ✅ | ❌ | ✅ | ❌ | ❌ | Session ID | 1s – 24h | ❌ | 2 |
-| [SOAX](soax.md) | ✅ | ✅ / ✅ / ✅ / ✅ | ❌ | ✅ | ❌ | ❌ | Session ID | 10s – 7d | ✅ | 5 |
-| [WebShare](webshare.md) | ❌ | ✅ / ✅† / ✅ / ✅† | ❌ | ✅ | ❌ | ❌ | Numeric ID | ❌ | ❌ | 0 |
+#### Geo Targeting
+
+| Provider | Continent | Country | State | City | ZIP |
+|---|---|---|---|---|---|
+| [Byteful](byteful.md) | ❌ | ✅ | ✅† | ✅ | ✅ |
+| [DataImpulse](dataimpulse.md) | ❌ | ✅ | ✅† | ✅ | ✅ |
+| [Decodo](decodo.md) | ✅ | ✅ | ✅† | ✅ | ✅† |
+| [Evomi](evomi.md) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [IPRoyal](iproyal.md) | ✅ | ✅ | ✅† | ✅ | ❌ |
+| [NodeMaven](nodemaven.md) | ❌ | ✅ | ✅ | ✅ | ✅† |
+| [OxyLabs](oxylabs.md) | ✅ | ✅ | ✅† | ✅ | ✅† |
+| [PacketStream](packetstream.md) | ❌ | ✅ | ❌ | ❌ | ❌ |
+| [Proxy-Seller](proxyseller.md) | ❌ | ✅ | ❌ | ✅ | ✅ |
+| [SOAX](soax.md) | ❌ | ✅ | ✅ | ✅ | ✅ |
+| [WebShare](webshare.md) | ❌ | ✅ | ✅† | ✅ | ✅† |
+
+#### Other Parameters
+
+| Provider | ASN | OS | IPv | Lifetime | IP Lock | Extra Params |
+|---|---|---|---|---|---|---|
+| [Byteful](byteful.md) | ✅ | ✅ | ❌ | 1m – 24h | ❌ | 1 |
+| [DataImpulse](dataimpulse.md) | ✅ | ❌ | ❌ | 1m – 120m | ❌ | 8 |
+| [Decodo](decodo.md) | ✅ | ✅ | ✅ | 1m – 24h | ✅ | 1 |
+| [Evomi](evomi.md) | ✅ | ✅ | ❌ | 1m – 24h | ✅ | 14 |
+| [IPRoyal](iproyal.md) | ❌ | ❌ | ❌ | 1s – 7d | ✅ | 7 |
+| [NodeMaven](nodemaven.md) | ❌ | ❌ | ✅ | 1m – 24h | ✅ | 3 |
+| [OxyLabs](oxylabs.md) | ✅ | ✅ | ✅ | 1m – 24h | ✅ | 2 |
+| [PacketStream](packetstream.md) | ❌ | ❌ | ❌ | ❌ | ❌ | 0 |
+| [Proxy-Seller](proxyseller.md) | ✅ | ❌ | ❌ | 1s – 24h | ❌ | 2 |
+| [SOAX](soax.md) | ✅ | ❌ | ❌ | 10s – 7d | ✅ | 5 |
+| [WebShare](webshare.md) | ✅ | ❌ | ❌ | ❌ | ❌ | 0 |
 
 ### Mobile Pool
 
 7 providers support the `ProxyPoolType.MOBILE` pool.
 
-| Provider | HTTPS | Country / State / City / ZIP | Continent | ASN | OS | IPv | Sticky | Lifetime | IP Lock | Extra Params |
-|---|---|---|---|---|---|---|---|---|---|---|
-| [Byteful](byteful.md) | ✅ | ✅ / ✅† / ✅ / ✅ | ❌ | ✅ | ✅ | ❌ | Session ID | 1m – 24h | ❌ | 1 |
-| [DataImpulse](dataimpulse.md) | ✅ | ✅ / ✅† / ✅ / ✅ | ❌ | ✅ | ❌ | ❌ | Session ID | 1m – 120m | ❌ | 8 |
-| [Decodo](decodo.md) | ✅ | ✅ / ✅† / ✅ / ✅† | ✅ | ✅ | ❌ | ❌ | Session ID | 1m – 24h | ✅ | 1 |
-| [Evomi](evomi.md) | ✅ | ✅ / ✅ / ✅ / ❌ | ✅ | ❌ | ❌ | ❌ | Session ID | 1m – 24h | ✅ | 2 |
-| [NodeMaven](nodemaven.md) | ❌ | ✅ / ✅ / ✅ / ✅† | ❌ | ❌ | ❌ | ✅ | Session ID | 1m – 24h | ✅ | 4 |
-| [OxyLabs](oxylabs.md) | ✅ | ✅ / ✅† / ✅ / ❌ | ✅ | ✅ | ❌ | ❌ | Session ID | 1m – 24h | ✅ | 0 |
-| [SOAX](soax.md) | ✅ | ✅ / ✅ / ✅ / ✅ | ❌ | ✅ | ❌ | ❌ | Session ID | 10s – 7d | ✅ | 5 |
+#### Geo Targeting
+
+| Provider | Continent | Country | State | City | ZIP |
+|---|---|---|---|---|---|
+| [Byteful](byteful.md) | ❌ | ✅ | ✅† | ✅ | ✅ |
+| [DataImpulse](dataimpulse.md) | ❌ | ✅ | ✅† | ✅ | ✅ |
+| [Decodo](decodo.md) | ✅ | ✅ | ✅† | ✅ | ✅† |
+| [Evomi](evomi.md) | ✅ | ✅ | ✅ | ✅ | ❌ |
+| [NodeMaven](nodemaven.md) | ❌ | ✅ | ✅ | ✅ | ✅† |
+| [OxyLabs](oxylabs.md) | ✅ | ✅ | ✅† | ✅ | ❌ |
+| [SOAX](soax.md) | ❌ | ✅ | ✅ | ✅ | ✅ |
+
+#### Other Parameters
+
+| Provider | ASN | OS | IPv | Lifetime | IP Lock | Extra Params |
+|---|---|---|---|---|---|---|
+| [Byteful](byteful.md) | ✅ | ✅ | ❌ | 1m – 24h | ❌ | 1 |
+| [DataImpulse](dataimpulse.md) | ✅ | ❌ | ❌ | 1m – 120m | ❌ | 8 |
+| [Decodo](decodo.md) | ✅ | ❌ | ❌ | 1m – 24h | ✅ | 1 |
+| [Evomi](evomi.md) | ❌ | ❌ | ❌ | 1m – 24h | ✅ | 2 |
+| [NodeMaven](nodemaven.md) | ❌ | ❌ | ✅ | 1m – 24h | ✅ | 4 |
+| [OxyLabs](oxylabs.md) | ✅ | ❌ | ❌ | 1m – 24h | ✅ | 0 |
+| [SOAX](soax.md) | ✅ | ❌ | ❌ | 10s – 7d | ✅ | 5 |
 
 ### Datacenter Pool
 
 5 providers support the `ProxyPoolType.DATACENTER` pool.
 
-| Provider | HTTPS | Country / State / City / ZIP | Continent | ASN | OS | IPv | Sticky | Lifetime | IP Lock | Extra Params |
-|---|---|---|---|---|---|---|---|---|---|---|
-| [DataImpulse](dataimpulse.md) | ✅ | ✅ / ✅† / ✅ / ✅ | ❌ | ✅ | ❌ | ❌ | Session ID | 1m – 120m | ❌ | 8 |
-| [Decodo](decodo.md) | ✅ | ✅ / ✅† / ✅ / ❌ | ❌ | ✅ | ❌ | ❌ | Port Range | ❌ | ❌ | 1 |
-| [Evomi](evomi.md) | ✅ | ✅ / ❌ / ❌ / ❌ | ✅ | ❌ | ❌ | ❌ | Session ID | 1m – 24h | ✅ | 1 |
-| [OxyLabs](oxylabs.md) | ✅ | ✅ / ❌ / ❌ / ❌ | ❌ | ❌ | ❌ | ❌ | Port Range | ❌ | ❌ | 0 |
-| [WebShare](webshare.md) | ❌ | ✅ / ❌ / ❌ / ❌ | ❌ | ❌ | ❌ | ❌ | Numeric ID | ❌ | ❌ | 0 |
+#### Geo Targeting
+
+| Provider | Continent | Country | State | City | ZIP |
+|---|---|---|---|---|---|
+| [DataImpulse](dataimpulse.md) | ❌ | ✅ | ✅† | ✅ | ✅ |
+| [Decodo](decodo.md) | ❌ | ✅ | ✅† | ✅ | ❌ |
+| [Evomi](evomi.md) | ✅ | ✅ | ❌ | ❌ | ❌ |
+| [OxyLabs](oxylabs.md) | ❌ | ✅ | ❌ | ❌ | ❌ |
+| [WebShare](webshare.md) | ❌ | ✅ | ❌ | ❌ | ❌ |
+
+#### Other Parameters
+
+| Provider | ASN | OS | IPv | Lifetime | IP Lock | Extra Params |
+|---|---|---|---|---|---|---|
+| [DataImpulse](dataimpulse.md) | ✅ | ❌ | ❌ | 1m – 120m | ❌ | 8 |
+| [Decodo](decodo.md) | ✅ | ❌ | ❌ | ❌ | ❌ | 1 |
+| [Evomi](evomi.md) | ❌ | ❌ | ❌ | 1m – 24h | ✅ | 1 |
+| [OxyLabs](oxylabs.md) | ❌ | ❌ | ❌ | ❌ | ❌ | 0 |
+| [WebShare](webshare.md) | ❌ | ❌ | ❌ | ❌ | ❌ | 0 |
 
 ### ISP Pool
 
 3 providers support the `ProxyPoolType.ISP` pool.
 
-| Provider | HTTPS | Country / State / City / ZIP | Continent | ASN | OS | IPv | Sticky | Lifetime | IP Lock | Extra Params |
-|---|---|---|---|---|---|---|---|---|---|---|
-| [Decodo](decodo.md) | ✅ | ✅ / ✅† / ✅ / ❌ | ❌ | ✅ | ❌ | ❌ | Port Range | ❌ | ❌ | 1 |
-| [OxyLabs](oxylabs.md) | ✅ | ✅ / ❌ / ❌ / ❌ | ❌ | ❌ | ❌ | ❌ | Port Range | ❌ | ❌ | 0 |
-| [WebShare](webshare.md) | ❌ | ✅ / ❌ / ❌ / ❌ | ❌ | ❌ | ❌ | ❌ | Numeric ID | ❌ | ❌ | 0 |
+#### Geo Targeting
+
+| Provider | Continent | Country | State | City | ZIP |
+|---|---|---|---|---|---|
+| [Decodo](decodo.md) | ❌ | ✅ | ✅† | ✅ | ❌ |
+| [OxyLabs](oxylabs.md) | ❌ | ✅ | ❌ | ❌ | ❌ |
+| [WebShare](webshare.md) | ❌ | ✅ | ❌ | ❌ | ❌ |
+
+#### Other Parameters
+
+| Provider | ASN | OS | IPv | Lifetime | IP Lock | Extra Params |
+|---|---|---|---|---|---|---|
+| [Decodo](decodo.md) | ✅ | ❌ | ❌ | ❌ | ❌ | 1 |
+| [OxyLabs](oxylabs.md) | ❌ | ❌ | ❌ | ❌ | ❌ | 0 |
+| [WebShare](webshare.md) | ❌ | ❌ | ❌ | ❌ | ❌ | 0 |
 
 ---
 

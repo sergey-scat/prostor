@@ -11,12 +11,40 @@ Proxy-Seller provides Residential proxies through a unified gateway (`res.proxy-
 
 ## Pools & Connection Summary
 
-| Pool | Enum | Protocols | Sticky Mode | Lifetime | IP Lock | Gateway (`host:port`) |
-|---|---|---|---|---|---|---|
-| Residential | `ProxyPoolType.RESIDENTIAL` | HTTP, SOCKS5 | Session ID (8 chars) | 1s – 24h | ❌ | `res.proxy-seller.com:10000` |
+| Pool | Enum | Sticky Mode | Lifetime | IP Lock | Gateway (`host:port`) |
+|---|---|---|---|---|---|
+| Residential | `ProxyPoolType.RESIDENTIAL` | Session ID (8 chars) | 1s – 24h | ❌ | `res.proxy-seller.com:10000` |
 
 !!! info "Static Proxy Lists"
     Proxy-Seller also offers static **ISP** and **Mobile** proxy lists. Export them from your dashboard and manage rotation with [`StaticProxyPool`](../guides/static-pools.md).
+
+---
+
+## Supported Protocols
+
+| Pool | HTTP | HTTPS | SOCKS5 (TCP) | SOCKS5 (UDP) | MASQUE |
+|---|---|---|---|---|---|
+| Residential | ✅ | ❌ | ✅ | ✅ | ❌ |
+
+---
+
+## Alternative Hosts & Ports
+
+- **Regional Gateways:** `res.proxy-seller.com` (Europe, default), `us.res.proxy-seller.com` (USA), and `asia.res.proxy-seller.com` (Asia).
+- **Alternative Ports:** `10000–10999` (default `10000`; each port maps to an independent concurrent exit channel).
+
+```python
+from prostor import ProxyPoolType, ProxyProviderName, RotatingProxyProvider
+
+provider = RotatingProxyProvider(
+    provider_name=ProxyProviderName.PROXYSELLER,
+    proxy_pool=ProxyPoolType.RESIDENTIAL,
+    username="my_user",
+    password="my_pass",
+    host_override="us.res.proxy-seller.com",
+    port_override=10005,
+)
+```
 
 ---
 
@@ -93,6 +121,6 @@ Proxy-Seller provides Residential proxies through a unified gateway (`res.proxy-
 
 ## Official Resources
 
-- [Proxy-Seller Docs Index](https://docs.proxy-seller.com/llms.txt)
-- [Residential Proxy Overview](https://docs.proxy-seller.com/api-v2/residential-proxy.md)
-- [Connecting via Login Parameters](https://docs.proxy-seller.com/api-v2/residential-proxy/connect-target-via-login.md)
+- [Proxy-Seller Documentation](https://docs.proxy-seller.com/)
+- [Residential Proxy Overview](https://docs.proxy-seller.com/api-v2/residential-proxy)
+- [Connecting via Login Parameters](https://docs.proxy-seller.com/api-v2/residential-proxy/connect-target-via-login)

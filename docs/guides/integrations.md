@@ -1,6 +1,6 @@
 # Client Integrations Guide
 
-`RotatingProxyProvider.get_proxy()` returns a `GeneratedProxy` (a subclass of `ProxyServer` from [`proxy-string`](https://pypi.org/project/proxy-string/)), and `StaticProxyPool.get_proxy()` returns a `ProxyServer`.
+`RotatingProxyProvider.get_proxy()` returns a `GeneratedProxy` (a subclass of [`ProxyServer`](https://github.com/sergey-scat/proxy-string) from [`proxy-string`](https://github.com/sergey-scat/proxy-string)), and `StaticProxyPool.get_proxy()` returns a [`ProxyServer`](https://github.com/sergey-scat/proxy-string).
 
 This object adheres to WHATWG URL formatting and provides built-in `.prepare_for(...)` adapters for popular Python networking and browser automation libraries.
 

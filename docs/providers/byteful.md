@@ -11,13 +11,43 @@ Byteful provides Residential and Mobile proxy pools with shared port `8000` acro
 
 ## Pools & Connection Summary
 
-| Pool | Enum | Protocols | Sticky Mode | Lifetime | IP Lock | Gateway (`host:port`) |
-|---|---|---|---|---|---|---|
-| Residential | `ProxyPoolType.RESIDENTIAL` | HTTP, HTTPS, SOCKS5 | Session ID (8 chars) | 1m – 24h | ❌ | `residential.byteful.com:8000` |
-| Mobile | `ProxyPoolType.MOBILE` | HTTP, HTTPS, SOCKS5 | Session ID (8 chars) | 1m – 24h | ❌ | `mobile.byteful.com:8000` |
+| Pool | Enum | Sticky Mode | Lifetime | IP Lock | Gateway (`host:port`) |
+|---|---|---|---|---|---|
+| Residential | `ProxyPoolType.RESIDENTIAL` | Session ID (8 chars) | 1m – 24h | ❌ | `residential.byteful.com:8000` |
+| Mobile | `ProxyPoolType.MOBILE` | Session ID (8 chars) | 1m – 24h | ❌ | `mobile.byteful.com:8000` |
 
 !!! info "Static Proxy Lists"
     Byteful also offers static **Datacenter** and **ISP** proxy lists. Export them from your dashboard and manage rotation with [`StaticProxyPool`](../guides/static-pools.md).
+
+---
+
+## Supported Protocols
+
+| Pool | HTTP | HTTPS | SOCKS5 (TCP) | SOCKS5 (UDP) | MASQUE |
+|---|---|---|---|---|---|
+| Residential | ✅ | ✅ | ✅ | ✅* | ❌ |
+| Mobile | ✅ | ✅ | ✅ | ✅* | ❌ |
+
+*\* SOCKS5 UDP support is rolled out incrementally across Residential/Mobile tiers (check your dashboard for availability).*
+
+---
+
+## Alternative Hosts & Ports
+
+- **Hosts:** `residential.byteful.com` (Residential) and `mobile.byteful.com` (Mobile). No separate regional hostnames are required.
+- **Ports:** Default is `8000`; Byteful also accepts ports in the **`8000–8999`** range interchangeably for load balancing.
+
+```python
+from prostor import ProxyPoolType, ProxyProviderName, RotatingProxyProvider
+
+provider = RotatingProxyProvider(
+    provider_name=ProxyProviderName.BYTEFUL,
+    proxy_pool=ProxyPoolType.RESIDENTIAL,
+    username="my_user",
+    password="my_pass",
+    port_override=8363,  # Any port in 8000–8999
+)
+```
 
 ---
 
@@ -94,7 +124,7 @@ Byteful provides Residential and Mobile proxy pools with shared port `8000` acro
 
 ## Official Resources
 
-- [Byteful Docs Index](https://documentation.byteful.com/llms.txt)
-- [Generating Residential Proxies](https://documentation.byteful.com/general/generating-residential-proxies.md)
-- [Generating Mobile Proxies](https://documentation.byteful.com/general/generating-mobile-proxies.md)
-- [Using SmartPath](https://documentation.byteful.com/general/using-smartpath.md)
+- [Byteful Documentation](https://documentation.byteful.com/)
+- [Generating Residential Proxies](https://documentation.byteful.com/general/generating-residential-proxies)
+- [Generating Mobile Proxies](https://documentation.byteful.com/general/generating-mobile-proxies)
+- [Using SmartPath](https://documentation.byteful.com/general/using-smartpath)

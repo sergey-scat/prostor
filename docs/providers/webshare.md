@@ -5,20 +5,49 @@
 WebShare provides Residential, Datacenter, and ISP proxy pools via backbone gateways (`p.webshare.io`) using numeric session IDs (`numeric_session_id`) for sticky sessions and explicit `-rotate` flags for per-request rotation.
 
 !!! tip "Get Started with WebShare"
-    [Sign up for WebShare →](https://www.webshare.io/?referral_code=358msnl766yi) *(affiliate link)*
+    [Sign up for WebShare →](https://www.webshare.io/?referral_code=358msnl766yi) *(affiliate link — includes a **free tier with 10 Datacenter proxies**)*
 
 ---
 
 ## Pools & Connection Summary
 
-| Pool | Enum | Protocols | Sticky Mode | Lifetime | IP Lock | Gateway (`host:port`) |
-|---|---|---|---|---|---|---|
-| Residential | `ProxyPoolType.RESIDENTIAL` | HTTP, SOCKS5 | Numeric Session ID (`1..99999999`) | ❌ | ❌ | `p.webshare.io:80` (HTTP), `:1080` (SOCKS5) |
-| Datacenter | `ProxyPoolType.DATACENTER` | HTTP, SOCKS5 | Numeric Session ID (`sticky_range`) | ❌ | ❌ | `p.webshare.io:80` (HTTP), `:1080` (SOCKS5) |
-| ISP | `ProxyPoolType.ISP` | HTTP, SOCKS5 | Numeric Session ID (`sticky_range`) | ❌ | ❌ | `p.webshare.io:80` (HTTP), `:1080` (SOCKS5) |
+| Pool | Enum | Sticky Mode | Lifetime | IP Lock | Gateway (`host:port`) |
+|---|---|---|---|---|---|
+| Residential | `ProxyPoolType.RESIDENTIAL` | Numeric Session ID (`1..99999999`) | ❌ | ❌ | `p.webshare.io:80` (HTTP), `:1080` (SOCKS5) |
+| Datacenter | `ProxyPoolType.DATACENTER` | Numeric Session ID (`sticky_range`) | ❌ | ❌ | `p.webshare.io:80` (HTTP), `:1080` (SOCKS5) |
+| ISP | `ProxyPoolType.ISP` | Numeric Session ID (`sticky_range`) | ❌ | ❌ | `p.webshare.io:80` (HTTP), `:1080` (SOCKS5) |
 
 !!! info "Static Proxy Lists"
     WebShare also offers static **Datacenter** and **ISP** proxy lists. Export them from your dashboard and manage rotation with [`StaticProxyPool`](../guides/static-pools.md).
+
+---
+
+## Supported Protocols
+
+| Pool | HTTP | HTTPS | SOCKS5 (TCP) | SOCKS5 (UDP) | MASQUE |
+|---|---|---|---|---|---|
+| Residential | ✅ | ❌ | ✅ | ❌ | ❌ |
+| Datacenter | ✅ | ❌ | ✅ | ❌ | ❌ |
+| ISP | ✅ | ❌ | ✅ | ❌ | ❌ |
+
+---
+
+## Alternative Hosts & Ports
+
+- **Hosts:** `p.webshare.io` (or a dedicated Gateway IP address from your WebShare dashboard if the domain is blocked).
+- **Alternative Ports:** `80` (default HTTP), `1080` (default SOCKS5), `3128` (alternative HTTP), and `9999–19999` (dynamic alternative ports).
+
+```python
+from prostor import ProxyPoolType, ProxyProviderName, RotatingProxyProvider
+
+provider = RotatingProxyProvider(
+    provider_name=ProxyProviderName.WEBSHARE,
+    proxy_pool=ProxyPoolType.RESIDENTIAL,
+    username="my_user",
+    password="my_pass",
+    port_override=3128,  # Alternative HTTP port
+)
+```
 
 ---
 
@@ -27,7 +56,7 @@ WebShare provides Residential, Datacenter, and ISP proxy pools via backbone gate
 - **Residential:** Supports `country`, `state` (**US only**), `city`, `zip_code` (**US only**), and `asn`.
   - **Mutual Exclusions:** `asn` is incompatible with all geo parameters (`country`, `state`, `city`, `zip_code`); `state` is incompatible with `city` and `zip_code`; `city` is incompatible with `zip_code`.
 - **Datacenter & ISP:** Support `country` targeting only.
-- **Sticky Sessions:** Uses numeric session IDs. On Datacenter and ISP pools, pass `sticky_range=(min_id, max_id)` or `sticky_range=max_id` when initializing `RotatingProxyProvider`.
+- **Sticky Sessions:** Uses numeric session IDs. For **Datacenter** and **ISP** pools, you must specify `sticky_range` when initializing `RotatingProxyProvider` — passing the number of purchased proxies is sufficient (e.g. `sticky_range=10` for `1..10`, or a `(min_id, max_id)` tuple).
 - **Extra Parameters:** None.
 
 ---
@@ -56,17 +85,18 @@ WebShare provides Residential, Datacenter, and ISP proxy pools via backbone gate
     ```python
     from prostor import ProxyPoolType, ProxyProviderName, RotatingProxyProvider
 
+    # For Datacenter and ISP pools, pass the number of proxies (e.g. 10 on the free tier)
     provider = RotatingProxyProvider(
         provider_name=ProxyProviderName.WEBSHARE,
         proxy_pool=ProxyPoolType.DATACENTER,
         username="my_user",
         password="my_pass",
-        sticky_range=(1, 100),
+        sticky_range=10,
     )
 
     proxy = provider.get_sticky(country="US")
     print(proxy.url)
-    # http://my_user-us-96:my_pass@p.webshare.io:80
+    # http://my_user-us-7:my_pass@p.webshare.io:80
     ```
 
 === "Static Pool (StaticProxyPool)"
@@ -84,7 +114,7 @@ WebShare provides Residential, Datacenter, and ISP proxy pools via backbone gate
 
 ## Official Resources
 
-- [WebShare Docs Index](https://help.webshare.io/llms.txt)
+- [WebShare Help Center](https://help.webshare.io/)
 - [Proxy Connection API Docs](https://apidocs.webshare.io/proxy-connection)
 - [Backbone Connection Guide](https://help.webshare.io/en/articles/9658025-how-to-connect-through-a-backbone-connection)
 - [Rotating Residential Endpoint Generator](https://help.webshare.io/en/articles/16310718-endpoint-generator-rotating-residential)

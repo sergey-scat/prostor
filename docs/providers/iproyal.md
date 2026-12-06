@@ -11,13 +11,41 @@ IPRoyal provides a non-expiring Residential proxy pool with wide session lifetim
 
 ## Pools & Connection Summary
 
-| Pool | Enum | Protocols | Sticky Mode | Lifetime | IP Lock | Gateway (`host:port`) |
-|---|---|---|---|---|---|---|
-| Residential | `ProxyPoolType.RESIDENTIAL` | HTTP, HTTPS, SOCKS5 | Session ID (8 chars) | 1s – 7d | ✅ (`_killswitch-1`) | `geo.iproyal.com:12321` |
+| Pool | Enum | Sticky Mode | Lifetime | IP Lock | Gateway (`host:port`) |
+|---|---|---|---|---|---|
+| Residential | `ProxyPoolType.RESIDENTIAL` | Session ID (8 chars) | 1s – 7d | ✅ (`_killswitch-1`) | `geo.iproyal.com:12321` |
 
 !!! info "Other Pools & Static Proxy Lists"
     - **Mobile (Rotating):** IPRoyal also offers rotating Mobile proxies, which are not yet configured in `RotatingProxyProvider` due to limited official documentation.
     - **Static Lists:** IPRoyal provides static **Datacenter**, **ISP**, and **Mobile** proxy lists — manage them in Python with [`StaticProxyPool`](../guides/static-pools.md).
+
+---
+
+## Supported Protocols
+
+| Pool | HTTP | HTTPS | SOCKS5 (TCP) | SOCKS5 (UDP) | MASQUE |
+|---|---|---|---|---|---|
+| Residential | ✅ | ✅ | ✅ | ❌ | ❌ |
+
+---
+
+## Alternative Hosts & Ports
+
+- **Hosts:** `geo.iproyal.com` (single global gateway).
+- **Ports:** Default is `12321` (HTTP/HTTPS/SOCKS5). IPRoyal also provides `32325` (default SOCKS5) and backup ports such as `11200` (HTTP/HTTPS) and `51200` (SOCKS5) if `12321` is blocked.
+
+```python
+from prostor import ProxyPoolType, ProxyProviderName, RotatingProxyProvider
+
+provider = RotatingProxyProvider(
+    provider_name=ProxyProviderName.IPROYAL,
+    proxy_pool=ProxyPoolType.RESIDENTIAL,
+    username="my_user",
+    password="my_pass",
+    protocol="socks5",  # SOCKS5 - default protocol
+    port_override=51200,  # Alternative SOCKS5 port
+)
+```
 
 ---
 
@@ -101,7 +129,7 @@ IPRoyal provides a non-expiring Residential proxy pool with wide session lifetim
 
 ## Official Resources
 
-- [IPRoyal Docs Index](https://docs.iproyal.com/llms.txt)
-- [Location Targeting](https://docs.iproyal.com/proxies/residential/proxy/location.md?displayAgentInstructions=false&markdownSource=page-action)
-- [Rotation & Sticky Sessions](https://docs.iproyal.com/proxies/residential/proxy/rotation.md?displayAgentInstructions=false&markdownSource=page-action)
-- [Protocols](https://docs.iproyal.com/proxies/residential/proxy/protocols.md?displayAgentInstructions=false&markdownSource=page-action)
+- [IPRoyal Documentation](https://docs.iproyal.com/)
+- [Location Targeting](https://docs.iproyal.com/proxies/residential/proxy/location)
+- [Rotation & Sticky Sessions](https://docs.iproyal.com/proxies/residential/proxy/rotation)
+- [Protocols](https://docs.iproyal.com/proxies/residential/proxy/protocols)

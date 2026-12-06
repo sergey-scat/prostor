@@ -13,15 +13,46 @@ OxyLabs covers all four pools (`Residential`, `Mobile`, `Datacenter`, `ISP`) at 
 
 ## Pools & Connection Summary
 
-| Pool | Enum | Protocols | Sticky Mode | Lifetime | IP Lock | Gateway (`host:port`) |
-|---|---|---|---|---|---|---|
-| Residential | `ProxyPoolType.RESIDENTIAL` | HTTP, HTTPS, SOCKS5 | Session ID (8 chars) | 1m – 24h | ✅ (`sessid_oneip`) | `pr.oxylabs.io:7777` |
-| Mobile | `ProxyPoolType.MOBILE` | HTTP, HTTPS, SOCKS5 | Session ID (8 chars) | 1m – 24h | ✅ (`sessid_oneip`) | `pr.oxylabs.io:7777` |
-| Datacenter | `ProxyPoolType.DATACENTER` | HTTP, HTTPS, SOCKS5 | Port Range (`8001–63000`) | ❌ | ❌ | `dc.oxylabs.io:8000` (sticky: `8001–63000`) |
-| ISP | `ProxyPoolType.ISP` | HTTP, HTTPS, SOCKS5 | Port Range (`8001–63000`) | ❌ | ❌ | `isp.oxylabs.io:8000` (sticky: `8001–63000`) |
+| Pool | Enum | Sticky Mode | Lifetime | IP Lock | Gateway (`host:port`) |
+|---|---|---|---|---|---|
+| Residential | `ProxyPoolType.RESIDENTIAL` | Session ID (8 chars) | 1m – 24h | ✅ (`sessid_oneip`) | `pr.oxylabs.io:7777` |
+| Mobile | `ProxyPoolType.MOBILE` | Session ID (8 chars) | 1m – 24h | ✅ (`sessid_oneip`) | `pr.oxylabs.io:7777` |
+| Datacenter | `ProxyPoolType.DATACENTER` | Port Range (`8001–63000`) | ❌ | ❌ | `dc.oxylabs.io:8000` (sticky: `8001–63000`) |
+| ISP | `ProxyPoolType.ISP` | Port Range (`8001–63000`) | ❌ | ❌ | `isp.oxylabs.io:8000` (sticky: `8001–63000`) |
 
 !!! info "Static Proxy Lists"
     OxyLabs also offers static **ISP** proxy lists. Export them from your dashboard and manage rotation with [`StaticProxyPool`](../guides/static-pools.md).
+
+---
+
+## Supported Protocols
+
+| Pool | HTTP | HTTPS | SOCKS5 (TCP) | SOCKS5 (UDP) | MASQUE |
+|---|---|---|---|---|---|
+| Residential | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Mobile | ✅ | ✅ | ✅ | ✅ | ❌ |
+| Datacenter | ✅ | ✅ | ✅ | ✅ | ❌ |
+| ISP | ✅ | ✅ | ✅ | ✅ | ❌ |
+
+---
+
+## Alternative Hosts & Ports
+
+- **Regional & SOCKS5/UDP Endpoints:** In addition to `pr.oxylabs.io`, OxyLabs provides country-specific endpoints (e.g. `us-pr.oxylabs.io`, `de-pr.oxylabs.io`, `gb-pr.oxylabs.io`) and a dedicated SOCKS5/UDP endpoint (`socks.pr.oxylabs.io:7777` for HTTP/3 QUIC).
+- **Alternative Ports:** Regional endpoints support sticky port ranges (`10000` / `10001–49999`, or `20000`/`30000` depending on country).
+
+```python
+from prostor import ProxyPoolType, ProxyProviderName, RotatingProxyProvider
+
+provider = RotatingProxyProvider(
+    provider_name=ProxyProviderName.OXYLABS,
+    proxy_pool=ProxyPoolType.RESIDENTIAL,
+    username="my_user",
+    password="my_pass",
+    host_override="us-pr.oxylabs.io",
+    port_override=10000,
+)
+```
 
 ---
 
@@ -111,7 +142,7 @@ OxyLabs covers all four pools (`Residential`, `Mobile`, `Datacenter`, `ISP`) at 
 
 ## Official Resources
 
-- [OxyLabs Docs Index](https://developers.oxylabs.io/llms.txt)
-- [Residential Proxies Overview](https://developers.oxylabs.io/products/proxies/residential-proxies.md?displayAgentInstructions=false&markdownSource=page-action)
-- [Residential Session Control](https://developers.oxylabs.io/products/proxies/residential-proxies/session-control.md?displayAgentInstructions=false&markdownSource=page-action)
-- [ISP & Datacenter Rotation](https://developers.oxylabs.io/products/proxies/isp-proxies/proxy-rotation.md?displayAgentInstructions=false&markdownSource=page-action)
+- [OxyLabs Documentation](https://developers.oxylabs.io/)
+- [Residential Proxies Overview](https://developers.oxylabs.io/products/proxies/residential-proxies)
+- [Residential Session Control](https://developers.oxylabs.io/products/proxies/residential-proxies/session-control)
+- [ISP & Datacenter Rotation](https://developers.oxylabs.io/products/proxies/isp-proxies/proxy-rotation)

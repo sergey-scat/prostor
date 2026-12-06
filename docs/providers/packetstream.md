@@ -11,9 +11,37 @@ PacketStream offers a straightforward, budget-friendly Residential proxy pool wi
 
 ## Pools & Connection Summary
 
-| Pool | Enum | Protocols | Sticky Mode | Lifetime | IP Lock | Gateway (`host:port`) |
-|---|---|---|---|---|---|---|
-| Residential | `ProxyPoolType.RESIDENTIAL` | HTTP, HTTPS, SOCKS5 | Session ID (8 chars) | ❌ | ❌ | `proxy.packetstream.io:31112` (HTTP), `:31111` (HTTPS), `:31113` (SOCKS5) |
+| Pool | Enum | Sticky Mode | Lifetime | IP Lock | Gateway (`host:port`) |
+|---|---|---|---|---|---|
+| Residential | `ProxyPoolType.RESIDENTIAL` | Session ID (8 chars) | ❌ | ❌ | `proxy.packetstream.io:31112` (HTTP), `:31111` (HTTPS), `:31113` (SOCKS5) |
+
+---
+
+## Supported Protocols
+
+| Pool | HTTP | HTTPS | SOCKS5 (TCP) | SOCKS5 (UDP) | MASQUE |
+|---|---|---|---|---|---|
+| Residential | ✅ | ✅ | ✅ | ❌ | ❌ |
+
+---
+
+## Alternative Hosts & Ports
+
+- **Hosts:** `proxy.packetstream.io` (single global gateway).
+- **Ports:** Fixed protocol ports (`31112` HTTP, `31111` HTTPS, `31113` SOCKS5). Use `host_override` / `port_override` only for custom endpoints:
+
+```python
+from prostor import ProxyPoolType, ProxyProviderName, RotatingProxyProvider
+
+provider = RotatingProxyProvider(
+    provider_name=ProxyProviderName.PACKETSTREAM,
+    proxy_pool=ProxyPoolType.RESIDENTIAL,
+    username="my_user",
+    password="my_pass",
+    host_override="proxy.packetstream.io",
+    port_override=31112,
+)
+```
 
 ---
 
@@ -65,7 +93,7 @@ PacketStream offers a straightforward, budget-friendly Residential proxy pool wi
 
 ## Official Resources
 
-- [PacketStream Docs Index](https://packetstream.io/llms.txt)
-- [Endpoints & Authentication](https://packetstream.io/docs/endpoints-authentication/index.md)
-- [Rotation & Sticky Sessions](https://packetstream.io/docs/rotation-sticky-sessions/index.md)
-- [Country Targeting](https://packetstream.io/docs/country-targeting/index.md)
+- [PacketStream Documentation](https://packetstream.io/docs/)
+- [Endpoints & Authentication](https://packetstream.io/docs/endpoints-authentication/)
+- [Rotation & Sticky Sessions](https://packetstream.io/docs/rotation-sticky-sessions/)
+- [Country Targeting](https://packetstream.io/docs/country-targeting/)

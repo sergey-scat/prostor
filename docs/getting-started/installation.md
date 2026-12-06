@@ -1,6 +1,6 @@
 # Installation
 
-`prostor` requires **Python 3.12 or newer**. It uses zero network I/O during string generation and has minimal, high-performance dependencies (`attrs`, `cattrs`, `proxy-string`, `pycountry`, `pyyaml`).
+`prostor` requires **Python 3.12 or newer**. It uses zero network I/O during string generation and has minimal, high-performance dependencies (`attrs`, `cattrs`, [`proxy-string`](https://github.com/sergey-scat/proxy-string), `pycountry`, `pyyaml`).
 
 ---
 

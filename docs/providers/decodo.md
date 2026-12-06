@@ -11,15 +11,46 @@ Decodo covers all four proxy pools (`Residential`, `Mobile`, `Datacenter`, `ISP`
 
 ## Pools & Connection Summary
 
-| Pool | Enum | Protocols | Sticky Mode | Lifetime | IP Lock | Gateway (`host:port`) |
-|---|---|---|---|---|---|---|
-| Residential | `ProxyPoolType.RESIDENTIAL` | HTTP, HTTPS, SOCKS5 | Session ID (8 chars) | 1m – 24h | ✅ (`session_iplock`) | `gate.decodo.com:7000` |
-| Mobile | `ProxyPoolType.MOBILE` | HTTP, HTTPS, SOCKS5 | Session ID (8 chars) | 1m – 24h | ✅ (`session_iplock`) | `gate.decodo.com:7000` |
-| Datacenter | `ProxyPoolType.DATACENTER` | HTTP, HTTPS, SOCKS5 | Port Range (`10001–63000`) | ❌ | ❌ | `dc.decodo.com:10000` (sticky: `10001–63000`) |
-| ISP | `ProxyPoolType.ISP` | HTTP, HTTPS, SOCKS5 | Port Range (`10001–63000`) | ❌ | ❌ | `isp.decodo.com:10000` (sticky: `10001–63000`) |
+| Pool | Enum | Sticky Mode | Lifetime | IP Lock | Gateway (`host:port`) |
+|---|---|---|---|---|---|
+| Residential | `ProxyPoolType.RESIDENTIAL` | Session ID (8 chars) | 1m – 24h | ✅ (`session_iplock`) | `gate.decodo.com:7000` |
+| Mobile | `ProxyPoolType.MOBILE` | Session ID (8 chars) | 1m – 24h | ✅ (`session_iplock`) | `gate.decodo.com:7000` |
+| Datacenter | `ProxyPoolType.DATACENTER` | Port Range (`10001–63000`) | ❌ | ❌ | `dc.decodo.com:10000` (sticky: `10001–63000`) |
+| ISP | `ProxyPoolType.ISP` | Port Range (`10001–63000`) | ❌ | ❌ | `isp.decodo.com:10000` (sticky: `10001–63000`) |
 
 !!! info "Static Proxy Lists"
     Decodo also offers static **Datacenter** and **ISP** proxy lists. Export them from your dashboard and manage rotation with [`StaticProxyPool`](../guides/static-pools.md).
+
+---
+
+## Supported Protocols
+
+| Pool | HTTP | HTTPS | SOCKS5 (TCP) | SOCKS5 (UDP) | MASQUE |
+|---|---|---|---|---|---|
+| Residential | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Mobile | ✅ | ✅ | ✅ | ✅ | ❌ |
+| Datacenter | ✅ | ✅ | ✅ | ✅ | ❌ |
+| ISP | ✅ | ✅ | ✅ | ✅ | ❌ |
+
+---
+
+## Alternative Hosts & Ports
+
+- **Regional Endpoints:** In addition to `gate.decodo.com`, Decodo provides regional/country subdomains such as `us.decodo.com`, `eu.decodo.com`, `de.decodo.com`, `jp.decodo.com`, and `in.decodo.com`.
+- **Alternative Ports:** Rotating port `10000` (on regional endpoints) and sticky port range `10001–29999` (regional) / `10001–49999` (global).
+
+```python
+from prostor import ProxyPoolType, ProxyProviderName, RotatingProxyProvider
+
+provider = RotatingProxyProvider(
+    provider_name=ProxyProviderName.DECODO,
+    proxy_pool=ProxyPoolType.RESIDENTIAL,
+    username="my_user",
+    password="my_pass",
+    host_override="us.decodo.com",
+    port_override=10000,
+)
+```
 
 ---
 
@@ -111,7 +142,7 @@ Decodo covers all four proxy pools (`Residential`, `Mobile`, `Datacenter`, `ISP`
 
 ## Official Resources
 
-- [Decodo Docs Index](https://help.decodo.com/llms.txt)
-- [Residential Advanced Parameters](https://help.decodo.com/docs/residential-proxy-advanced-parameters.md)
-- [Residential Sticky Sessions](https://help.decodo.com/docs/residential-proxy-custom-sticky-sessions.md)
-- [Datacenter Session Types](https://help.decodo.com/docs/datacenter-pay-per-gb-proxy-session-types.md)
+- [Decodo Documentation](https://help.decodo.com/)
+- [Residential Advanced Parameters](https://help.decodo.com/docs/residential-proxy-advanced-parameters)
+- [Residential Sticky Sessions](https://help.decodo.com/docs/residential-proxy-custom-sticky-sessions)
+- [Datacenter Session Types](https://help.decodo.com/docs/datacenter-pay-per-gb-proxy-session-types)

@@ -11,11 +11,42 @@ DataImpulse offers pay-as-you-go Residential, Mobile, and Datacenter pools with 
 
 ## Pools & Connection Summary
 
-| Pool | Enum | Protocols | Sticky Mode | Lifetime | IP Lock | Gateway (`host:port`) |
-|---|---|---|---|---|---|---|
-| Residential | `ProxyPoolType.RESIDENTIAL` | HTTP, HTTPS, SOCKS5 | Session ID (8 chars) | 1m – 120m | ❌ | `gw.dataimpulse.com:823` (HTTP/S), `:824` (SOCKS5) |
-| Mobile | `ProxyPoolType.MOBILE` | HTTP, HTTPS, SOCKS5 | Session ID (8 chars) | 1m – 120m | ❌ | `gw.dataimpulse.com:823` (HTTP/S), `:824` (SOCKS5) |
-| Datacenter | `ProxyPoolType.DATACENTER` | HTTP, HTTPS, SOCKS5 | Session ID (8 chars) | 1m – 120m | ❌ | `gw.dataimpulse.com:823` (HTTP/S), `:824` (SOCKS5) |
+| Pool | Enum | Sticky Mode | Lifetime | IP Lock | Gateway (`host:port`) |
+|---|---|---|---|---|---|
+| Residential | `ProxyPoolType.RESIDENTIAL` | Session ID (8 chars) | 1m – 120m | ❌ | `gw.dataimpulse.com:823` (HTTP/S), `:824` (SOCKS5) |
+| Mobile | `ProxyPoolType.MOBILE` | Session ID (8 chars) | 1m – 120m | ❌ | `gw.dataimpulse.com:823` (HTTP/S), `:824` (SOCKS5) |
+| Datacenter | `ProxyPoolType.DATACENTER` | Session ID (8 chars) | 1m – 120m | ❌ | `gw.dataimpulse.com:823` (HTTP/S), `:824` (SOCKS5) |
+
+---
+
+## Supported Protocols
+
+| Pool | HTTP | HTTPS | SOCKS5 (TCP) | SOCKS5 (UDP) | MASQUE |
+|---|---|---|---|---|---|
+| Residential | ✅ | ✅ | ✅ | ✅* | ❌ |
+| Mobile | ✅ | ✅ | ✅ | ✅* | ❌ |
+| Datacenter | ✅ | ✅ | ✅ | ✅* | ❌ |
+
+*\* UDP is disabled by default and requires KYC verification and manual enablement via support.*
+
+---
+
+## Alternative Hosts & Ports
+
+- **Hosts:** `gw.dataimpulse.com` (recommended DNS gateway) or `74.81.81.81` (direct IP gateway). No separate regional hostnames are used.
+- **Ports:** Fixed protocol ports (`823` for HTTP/HTTPS, `824` for SOCKS5).
+
+```python
+from prostor import ProxyPoolType, ProxyProviderName, RotatingProxyProvider
+
+provider = RotatingProxyProvider(
+    provider_name=ProxyProviderName.DATAIMPULSE,
+    proxy_pool=ProxyPoolType.RESIDENTIAL,
+    username="my_user",
+    password="my_pass",
+    host_override="74.81.81.81",  # Direct IP gateway
+)
+```
 
 ---
 
@@ -87,7 +118,7 @@ DataImpulse offers pay-as-you-go Residential, Mobile, and Datacenter pools with 
 
 ## Official Resources
 
-- [DataImpulse Docs Index](https://docs.dataimpulse.com/llms.txt)
-- [Proxy Parameters](https://docs.dataimpulse.com/proxies/parameters.md?displayAgentInstructions=false&markdownSource=page-action)
-- [Connection Hosts](https://docs.dataimpulse.com/proxies/connection-hosts.md?displayAgentInstructions=false&markdownSource=page-action)
-- [Session Interval](https://docs.dataimpulse.com/proxies/parameters/session-interval.md?displayAgentInstructions=false&markdownSource=page-action)
+- [DataImpulse Documentation](https://docs.dataimpulse.com/)
+- [Proxy Parameters](https://docs.dataimpulse.com/proxies/parameters)
+- [Connection Hosts](https://docs.dataimpulse.com/proxies/connection-hosts)
+- [Session Interval](https://docs.dataimpulse.com/proxies/parameters/session-interval)

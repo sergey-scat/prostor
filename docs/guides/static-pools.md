@@ -38,7 +38,7 @@ The file parser automatically skips:
 
 ### From Python Strings or Objects (`StaticProxyPool`)
 
-`StaticProxyPool(...)` accepts any iterable of `ProxyServer` objects, proxy strings (skipping blank lines and `#` comments), or a mix of both, along with optional `protocol`, `string_format`, and `ignore_invalid` parameters:
+`StaticProxyPool(...)` accepts any iterable of [`ProxyServer`](https://github.com/sergey-scat/proxy-string) objects, proxy strings (skipping blank lines and `#` comments), or a mix of both, along with optional `protocol`, `string_format`, and `ignore_invalid` parameters:
 
 ```python
 pool = StaticProxyPool(

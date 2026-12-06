@@ -11,14 +11,46 @@ Evomi offers Residential, Mobile, and Datacenter pools with dedicated TLS hosts 
 
 ## Pools & Connection Summary
 
-| Pool | Enum | Protocols | Sticky Mode | Lifetime | IP Lock | Gateway (`host:port`) |
-|---|---|---|---|---|---|---|
-| Residential | `ProxyPoolType.RESIDENTIAL` | HTTP, HTTPS, SOCKS5 | Session ID (8 chars) | 1m – 24h | ✅ (`lockedsession`) | `rp.evomi.com:1000` (HTTP), `rp.evomi-proxy.com:1001` (HTTPS), `rp.evomi.com:1002` (SOCKS5) |
-| Mobile | `ProxyPoolType.MOBILE` | HTTP, HTTPS, SOCKS5 | Session ID (8 chars) | 1m – 24h | ✅ (`lockedsession`) | `mp.evomi.com:3000` (HTTP), `mp.evomi-proxy.com:3001` (HTTPS), `mp.evomi.com:3002` (SOCKS5) |
-| Datacenter | `ProxyPoolType.DATACENTER` | HTTP, HTTPS, SOCKS5 | Session ID (8 chars) | 1m – 24h | ✅ (`lockedsession`) | `dcp.evomi.com:2000` (HTTP), `dcp.evomi-proxy.com:2001` (HTTPS), `dcp.evomi.com:2002` (SOCKS5) |
+| Pool | Enum | Sticky Mode | Lifetime | IP Lock | Gateway (`host:port`) |
+|---|---|---|---|---|---|
+| Residential | `ProxyPoolType.RESIDENTIAL` | Session ID (8 chars) | 1m – 24h | ✅ (`lockedsession`) | `rp.evomi.com:1000` (HTTP), `rp.evomi-proxy.com:1001` (HTTPS), `rp.evomi.com:1002` (SOCKS5) |
+| Mobile | `ProxyPoolType.MOBILE` | Session ID (8 chars) | 1m – 24h | ✅ (`lockedsession`) | `mp.evomi.com:3000` (HTTP), `mp.evomi-proxy.com:3001` (HTTPS), `mp.evomi.com:3002` (SOCKS5) |
+| Datacenter | `ProxyPoolType.DATACENTER` | Session ID (8 chars) | 1m – 24h | ✅ (`lockedsession`) | `dcp.evomi.com:2000` (HTTP), `dcp.evomi-proxy.com:2001` (HTTPS), `dcp.evomi.com:2002` (SOCKS5) |
 
 !!! info "Static Proxy Lists"
     Evomi also offers static **ISP** proxy lists. Export them from your dashboard and manage rotation with [`StaticProxyPool`](../guides/static-pools.md).
+
+---
+
+## Supported Protocols
+
+| Pool | HTTP | HTTPS | SOCKS5 (TCP) | SOCKS5 (UDP) | MASQUE |
+|---|---|---|---|---|---|
+| Residential | ✅ | ✅ | ✅ | ✅* | ❌ |
+| Mobile | ✅ | ✅ | ✅ | ❌ | ❌ |
+| Datacenter | ✅ | ✅ | ✅ | ❌ | ❌ |
+
+*\* Enabled on Residential via `extra_params={"udp": "1"}` with `protocol="socks5"`.*
+
+---
+
+## Alternative Hosts & Ports
+
+- **Hosts:** Pool-specific gateways (`rp.evomi.com`, `mp.evomi.com`, `dcp.evomi.com` for HTTP/SOCKS5; `*.evomi-proxy.com` for HTTPS TLS).
+- **Ports:** Fixed protocol ports per pool (`1000–1002` Residential, `3000–3002` Mobile, `2000–2002` Datacenter). Use `host_override` / `port_override` only for custom endpoints:
+
+```python
+from prostor import ProxyPoolType, ProxyProviderName, RotatingProxyProvider
+
+provider = RotatingProxyProvider(
+    provider_name=ProxyProviderName.EVOMI,
+    proxy_pool=ProxyPoolType.RESIDENTIAL,
+    username="my_user",
+    password="my_pass",
+    host_override="rp.evomi.com",
+    port_override=1001,
+)
+```
 
 ---
 
@@ -107,7 +139,7 @@ Evomi offers Residential, Mobile, and Datacenter pools with dedicated TLS hosts 
 
 ## Official Resources
 
-- [Evomi Docs Index](https://docs.evomi.com/llms.txt)
-- [Residential Geo-Targeting](https://docs.evomi.com/proxy-instructions/residential-proxies/geo-targetting/index.md)
-- [Residential Expert Settings](https://docs.evomi.com/proxy-instructions/residential-proxies/expert-settings/index.md)
-- [Mobile & Datacenter Setup](https://docs.evomi.com/proxy-instructions/mobile-proxies/how-to-connect/index.md)
+- [Evomi Documentation](https://docs.evomi.com/)
+- [Residential Geo-Targeting](https://docs.evomi.com/proxy-instructions/residential-proxies/geo-targetting/)
+- [Residential Expert Settings](https://docs.evomi.com/proxy-instructions/residential-proxies/expert-settings/)
+- [Mobile & Datacenter Setup](https://docs.evomi.com/proxy-instructions/mobile-proxies/how-to-connect/)

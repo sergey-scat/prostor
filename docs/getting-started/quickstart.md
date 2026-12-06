@@ -83,7 +83,7 @@ Because all providers share the exact same facade and parameter normalization ru
 
 ## 4. Inspecting the Returned Proxy Object
 
-`RotatingProxyProvider.get_proxy()` and `get_sticky()` return a `GeneratedProxy` object — a subclass of `ProxyServer` (from `proxy-string`) that exposes both connection details and the effective parameters actually applied:
+`RotatingProxyProvider.get_proxy()` and `get_sticky()` return a `GeneratedProxy` object — a subclass of [`ProxyServer`](https://github.com/sergey-scat/proxy-string) (from [`proxy-string`](https://github.com/sergey-scat/proxy-string)) that exposes both connection details and the effective parameters actually applied:
 
 ```python
 proxy = provider.get_sticky(ip_lock=True, country="US", lifetime="20m")
