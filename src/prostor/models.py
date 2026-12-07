@@ -302,6 +302,7 @@ class BuildRequest:
         sticky_range: Optional tuple of (min, max) for sticky sessions (numeric IDs or ports).
         is_strict: Whether strict mode is enabled.
         is_ip_lock: Whether strict IP lock session is requested.
+        remote_dns: Whether remote DNS resolution is enabled (SOCKS5).
     """
 
     pool_type: ProxyPoolType
@@ -324,6 +325,7 @@ class BuildRequest:
     sticky_range: tuple[int, int] | None = None
     is_strict: bool = True
     is_ip_lock: bool = False
+    remote_dns: bool = False
 
 
 _EMPTY_MAPPING: Mapping[str, Any] = MappingProxyType({})

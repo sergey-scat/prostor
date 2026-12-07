@@ -787,6 +787,7 @@ def build_proxy(
         host=final_host,
         port=final_port,
         protocol=request.protocol,
+        remote_dns=request.remote_dns,
         username=final_username,
         password=final_password,
         provider_name=provider_config.name,

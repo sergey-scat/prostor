@@ -8,7 +8,7 @@
 [![PyPI version](https://img.shields.io/pypi/v/prostor.svg)](https://pypi.org/project/prostor/)
 [![Python Version](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/sergey-scat/prostor/blob/main/LICENSE)
-[![Tests](https://img.shields.io/badge/tests-1035%20passed-success.svg)](https://github.com/sergey-scat/prostor)
+[![Tests](https://img.shields.io/badge/tests-1038%20passed-success.svg)](https://github.com/sergey-scat/prostor)
 [![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)](https://github.com/sergey-scat/prostor)
 [![Documentation](https://img.shields.io/badge/docs-MkDocs-blue.svg)](https://sergey-scat.github.io/prostor/)
 

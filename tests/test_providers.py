@@ -286,7 +286,7 @@ def test_webshare_residential_rotating_with_asn_returns_correct_url() -> None:
         asn=1,
     )
 
-    assert str(proxy) == "socks5://user1-asn_1-rotate:passw1@p.webshare.io:1080"
+    assert str(proxy) == "socks5h://user1-asn_1-rotate:passw1@p.webshare.io:1080"
 
 
 def test_webshare_residential_rotating_with_country_and_city_preserves_order() -> None:
@@ -365,7 +365,7 @@ def test_webshare_residential_rotating_with_state_returns_correct_url() -> None:
 
     assert (
         str(proxy)
-        == "socks5://user1-us-state_district_of_columbia-rotate:passw1@p.webshare.io:1080"
+        == "socks5h://user1-us-state_district_of_columbia-rotate:passw1@p.webshare.io:1080"
     )
 
 
@@ -387,7 +387,7 @@ def test_webshare_residential_rotating_with_zip_code_returns_correct_url() -> No
 
     assert (
         str(proxy)
-        == "socks5://user1-us-postalcode_12345-rotate:passw1@p.webshare.io:1080"
+        == "socks5h://user1-us-postalcode_12345-rotate:passw1@p.webshare.io:1080"
     )
 
 
@@ -1871,7 +1871,7 @@ def test_init_protocol_socks5_generates_socks5_proxy() -> None:
     )
     proxy_default = provider.get_proxy()
     assert proxy_default.protocol == ProxyServerProtocol.SOCKS5
-    assert str(proxy_default).startswith("socks5://")
+    assert str(proxy_default).startswith("socks5h://")
 
     proxy_override = provider.get_proxy(protocol=ProxyServerProtocol.HTTP)
     assert proxy_override.protocol == ProxyServerProtocol.HTTP
@@ -2261,7 +2261,7 @@ def test_nodemaven_protocols_supported_and_unsupported() -> None:
     assert proxy_socks5.protocol == ProxyServerProtocol.SOCKS5
     assert proxy_socks5.port == 1080
     assert str(proxy_socks5).startswith(
-        "socks5://user1-country-us:passw1@gate.nodemaven.com:1080"
+        "socks5h://user1-country-us:passw1@gate.nodemaven.com:1080"
     )
 
     # HTTPS is unsupported
@@ -3173,7 +3173,7 @@ def test_byteful_protocols_supported_and_unsupported() -> None:
     assert proxy_socks5.protocol == ProxyServerProtocol.SOCKS5
     assert proxy_socks5.port == 8000
     assert (
-        str(proxy_socks5) == "socks5://user1_c_us:passw1@residential.byteful.com:8000"
+        str(proxy_socks5) == "socks5h://user1_c_us:passw1@residential.byteful.com:8000"
     )
 
     # SOCKS4 is unsupported
@@ -3809,7 +3809,7 @@ def test_proxyseller_protocols_supported_and_unsupported() -> None:
     proxy_socks5 = provider.get_proxy(protocol=ProxyServerProtocol.SOCKS5, country="US")
     assert proxy_socks5.protocol == ProxyServerProtocol.SOCKS5
     assert proxy_socks5.port == 10000
-    assert str(proxy_socks5) == "socks5://user1_c_US:passw1@res.proxy-seller.com:10000"
+    assert str(proxy_socks5) == "socks5h://user1_c_US:passw1@res.proxy-seller.com:10000"
 
     with pytest.raises(
         UnsupportedParameterError,
@@ -4179,3 +4179,77 @@ def test_kv_prefix_deduplication_only_applies_to_credentials() -> None:
         extra_params={"isp": "isp-telecom"},
     )
     assert proxy.password == "passw1_country-US_isp-isp-telecom"
+
+
+def test_remote_dns_defaults_to_true_for_socks5_and_false_for_http() -> None:
+    """Test remote_dns defaults to True for SOCKS5 and is always False for HTTP/HTTPS."""
+    provider = RotatingProxyProvider(
+        provider_name=ProxyProviderName.BYTEFUL,
+        proxy_pool=ProxyPoolType.RESIDENTIAL,
+        username="user1",
+        password="passw1",
+    )
+    assert provider.remote_dns is True
+
+    socks5_proxy = provider.get_proxy(protocol=ProxyServerProtocol.SOCKS5, country="US")
+    assert socks5_proxy.remote_dns is True
+    assert str(socks5_proxy).startswith("socks5h://")
+
+    http_proxy = provider.get_proxy(protocol=ProxyServerProtocol.HTTP, country="US")
+    assert http_proxy.remote_dns is False
+    assert str(http_proxy).startswith("http://")
+
+    https_proxy = provider.get_proxy(protocol=ProxyServerProtocol.HTTPS, country="US")
+    assert https_proxy.remote_dns is False
+    assert str(https_proxy).startswith("https://")
+
+
+def test_remote_dns_provider_init_and_per_call_override() -> None:
+    """Test remote_dns can be configured on provider init and overridden in get_proxy/get_sticky."""
+    provider = RotatingProxyProvider(
+        provider_name=ProxyProviderName.BYTEFUL,
+        proxy_pool=ProxyPoolType.RESIDENTIAL,
+        username="user1",
+        password="passw1",
+        protocol=ProxyServerProtocol.SOCKS5,
+        remote_dns=False,
+    )
+    assert provider.remote_dns is False
+
+    default_proxy = provider.get_proxy(country="US")
+    assert default_proxy.remote_dns is False
+    assert str(default_proxy).startswith("socks5://")
+
+    overridden_proxy = provider.get_proxy(country="US", remote_dns=True)
+    assert overridden_proxy.remote_dns is True
+    assert str(overridden_proxy).startswith("socks5h://")
+
+    sticky_default = provider.get_sticky(country="US")
+    assert sticky_default.remote_dns is False
+    assert str(sticky_default).startswith("socks5://")
+
+    sticky_overridden = provider.get_sticky(country="US", remote_dns=True)
+    assert sticky_overridden.remote_dns is True
+    assert str(sticky_overridden).startswith("socks5h://")
+
+
+def test_remote_dns_invalid_type_raises_validation_error() -> None:
+    """Test non-boolean remote_dns raises ValidationError on init and get_proxy."""
+    with pytest.raises(ValidationError, match="remote_dns"):
+        RotatingProxyProvider(
+            provider_name=ProxyProviderName.BYTEFUL,
+            proxy_pool=ProxyPoolType.RESIDENTIAL,
+            username="user1",
+            password="passw1",
+            remote_dns="yes",  # type: ignore[arg-type]
+        )
+
+    provider = RotatingProxyProvider(
+        provider_name=ProxyProviderName.BYTEFUL,
+        proxy_pool=ProxyPoolType.RESIDENTIAL,
+        username="user1",
+        password="passw1",
+        protocol=ProxyServerProtocol.SOCKS5,
+    )
+    with pytest.raises(ValidationError, match="remote_dns"):
+        provider.get_proxy(country="US", remote_dns="no")  # type: ignore[arg-type]

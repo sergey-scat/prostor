@@ -157,6 +157,7 @@ class RotatingProxyProvider:
         port_override: Optional custom rotating gateway port override.
         sticky_range: Optional normalized range tuple (min, max) for sticky sessions.
         strict: Whether strict validation mode is enabled by default.
+        remote_dns: Whether remote DNS resolution is enabled by default for SOCKS5 proxies.
         is_custom_provider: Whether the provider was loaded from a custom YAML file.
         capabilities: Read-only PoolCapabilities object describing supported pool features.
     """
@@ -175,6 +176,7 @@ class RotatingProxyProvider:
         port_override: int | None = None,
         sticky_range: StickyRangeInput | None = None,
         strict: bool = True,
+        remote_dns: bool = True,
     ) -> None:
         """Initialize RotatingProxyProvider for a built-in proxy provider.
 
@@ -196,6 +198,8 @@ class RotatingProxyProvider:
             strict: If True (default), raise UnsupportedParameterError when an
                 unsupported parameter or constraint is encountered. If False,
                 unsupported parameters emit UnsupportedParameterWarning and are ignored.
+            remote_dns: Whether remote DNS resolution is enabled by default for SOCKS5
+                proxies. Defaults to True. Ignored for HTTP/HTTPS protocols.
 
         Raises:
             UnsupportedPoolError: If proxy_pool is unknown or not supported by the provider.
@@ -227,6 +231,7 @@ class RotatingProxyProvider:
             port_override=port_override,
             sticky_range=sticky_range,
             strict=strict,
+            remote_dns=remote_dns,
             is_custom_provider=False,
         )
 
@@ -245,6 +250,7 @@ class RotatingProxyProvider:
         port_override: int | None = None,
         sticky_range: StickyRangeInput | None = None,
         strict: bool = True,
+        remote_dns: bool = True,
         reload: bool = False,
     ) -> Self:
         """Initialize RotatingProxyProvider from a custom provider YAML specification.
@@ -267,6 +273,8 @@ class RotatingProxyProvider:
             strict: If True (default), raise UnsupportedParameterError when an
                 unsupported parameter or constraint is encountered. If False,
                 unsupported parameters emit UnsupportedParameterWarning and are ignored.
+            remote_dns: Whether remote DNS resolution is enabled by default for SOCKS5
+                proxies. Defaults to True. Ignored for HTTP/HTTPS protocols.
             reload: If True, bypass the in-memory config cache and re-read config_path.
 
         Returns:
@@ -295,6 +303,7 @@ class RotatingProxyProvider:
             port_override=port_override,
             sticky_range=sticky_range,
             strict=strict,
+            remote_dns=remote_dns,
             is_custom_provider=True,
         )
         return instance
@@ -314,6 +323,7 @@ class RotatingProxyProvider:
         port_override: int | None,
         sticky_range: StickyRangeInput | None,
         strict: bool,
+        remote_dns: bool,
         is_custom_provider: bool,
     ) -> None:
         """Populate instance state and validate pool, credentials, and default protocol."""
@@ -378,6 +388,7 @@ class RotatingProxyProvider:
             self._extra_params
         )
         self._strict = validated_strict
+        self._remote_dns = validate_bool(remote_dns, field_name="remote_dns")
         self._is_custom_provider = is_custom_provider
 
         self._protocol = validate_protocol(protocol)
@@ -487,6 +498,11 @@ class RotatingProxyProvider:
         return self._strict
 
     @property
+    def remote_dns(self) -> bool:
+        """Whether remote DNS resolution is enabled by default for SOCKS5 proxies."""
+        return self._remote_dns
+
+    @property
     def capabilities(self) -> PoolCapabilities:
         """Return read-only PoolCapabilities describing supported pool features."""
         return self._capabilities
@@ -508,6 +524,7 @@ class RotatingProxyProvider:
         ip_version: IPVersionInput | None = None,
         extra_params: Mapping[str, Any] | None = None,
         strict: bool | None = None,
+        remote_dns: bool | None = None,
     ) -> GeneratedProxy:
         """Generate proxy connection details with specified criteria.
 
@@ -531,6 +548,8 @@ class RotatingProxyProvider:
                 Passing None for a key resets that default extra parameter for this call.
             strict: Optional per-call override for strict validation mode. If omitted,
                 defaults to self.strict.
+            remote_dns: Optional per-call override for remote DNS resolution on SOCKS5
+                proxies. If omitted, defaults to self.remote_dns. Ignored for HTTP/HTTPS.
 
         Returns:
             GeneratedProxy instance with ready-to-use URL, connection attributes,
@@ -565,6 +584,15 @@ class RotatingProxyProvider:
             if strict is None
             else validate_bool(strict, field_name="strict")
         )
+        effective_remote_dns = (
+            (
+                self._remote_dns
+                if remote_dns is None
+                else validate_bool(remote_dns, field_name="remote_dns")
+            )
+            if resolved_protocol == ProxyServerProtocol.SOCKS5
+            else False
+        )
         validated_extra = _validate_extra_params_mapping(extra_params)
         merged_extra = {**self._extra_params, **(validated_extra or {})}
         effective_extra = {k: v for k, v in merged_extra.items() if v is not None}
@@ -590,6 +618,7 @@ class RotatingProxyProvider:
             port_override=self._port_override,
             sticky_range=self._sticky_range,
             is_strict=effective_strict,
+            remote_dns=effective_remote_dns,
         )
 
         return build_proxy(
@@ -614,6 +643,7 @@ class RotatingProxyProvider:
         ip_version: IPVersionInput | None = None,
         extra_params: Mapping[str, Any] | None = None,
         strict: bool | None = None,
+        remote_dns: bool | None = None,
     ) -> GeneratedProxy:
         """Generate sticky proxy connection details.
 
@@ -637,6 +667,8 @@ class RotatingProxyProvider:
             extra_params: Optional provider-specific extra parameters override.
                 Passing None for a key resets that default extra parameter for this call.
             strict: Optional per-call override for strict validation mode.
+            remote_dns: Optional per-call override for remote DNS resolution on SOCKS5
+                proxies. Ignored for HTTP/HTTPS.
 
         Returns:
             GeneratedProxy instance with ready-to-use URL, connection attributes,
@@ -664,6 +696,7 @@ class RotatingProxyProvider:
             ip_version=ip_version,
             extra_params=extra_params,
             strict=strict,
+            remote_dns=remote_dns,
         )
 
     def __repr__(self) -> str:

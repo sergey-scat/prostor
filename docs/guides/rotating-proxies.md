@@ -26,6 +26,7 @@ provider = RotatingProxyProvider(
     port_override=None,                      # Optional: custom rotating port override (1..65535)
     sticky_range=None,                       # Optional: sticky session ID or port range (min, max)
     strict=True,                             # Optional: validation strictness (default: True)
+    remote_dns=True,                         # Optional: remote DNS for SOCKS5 proxies (default: True)
 )
 
 # Or load a custom provider YAML via RotatingProxyProvider.from_config(Path("custom.yaml"), proxy_pool, username, password, ...)
@@ -55,10 +56,18 @@ All parameters are **strictly keyword-only**.
 - **Values**: `"http"`, `"https"`, `"socks5"` (case-insensitive)
 
 ```python
-# Request SOCKS5 protocol
+# Request SOCKS5 protocol (uses remote DNS / socks5h:// by default)
 proxy = provider.get_proxy(protocol="socks5", country="US")
-print(proxy.protocol)  # ProxyServerProtocol.SOCKS5
+print(proxy.protocol)    # ProxyServerProtocol.SOCKS5
+print(proxy.remote_dns)  # True
+print(str(proxy))        # socks5h://...
+
+# Disable remote DNS per call (or set remote_dns=False on RotatingProxyProvider)
+proxy_local_dns = provider.get_proxy(protocol="socks5", country="US", remote_dns=False)
+print(str(proxy_local_dns))  # socks5://...
 ```
+
+For `SOCKS5`, `remote_dns` defaults to `True` (`socks5h://`) to prevent local DNS leaks and can be configured on `RotatingProxyProvider(..., remote_dns=...)` or overridden per call in `get_proxy(..., remote_dns=...)` / `get_sticky(..., remote_dns=...)`. For `HTTP` and `HTTPS`, `remote_dns` is always `False`.
 
 > [!IMPORTANT]
 > If a provider does not support the requested protocol (for example, WebShare does not support HTTPS), `UnsupportedParameterError` is raised, even in lenient mode.
@@ -306,9 +315,9 @@ print(caps.supports_lifetime, caps.min_lifetime, caps.max_lifetime, caps.sticky_
 print(soax.extra_params)
 # {'network': 'res_mob'}
 
-# Current default validation mode
-print(provider.strict)
-# True
+# Current default validation mode and SOCKS5 remote DNS setting
+print(provider.strict, provider.remote_dns)
+# True True
 
 # Whether the provider was initialized via from_config()
 print(provider.is_custom_provider)
