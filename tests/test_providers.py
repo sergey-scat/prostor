@@ -2798,6 +2798,7 @@ def test_get_proxy_returned_proxy_server_client_adapters() -> None:
         "dataimpulse",
         "decodo",
         "evomi",
+        "floppydata",
         "iproyal",
         "nodemaven",
         "oxylabs",
@@ -4253,3 +4254,419 @@ def test_remote_dns_invalid_type_raises_validation_error() -> None:
     )
     with pytest.raises(ValidationError, match="remote_dns"):
         provider.get_proxy(country="US", remote_dns="no")  # type: ignore[arg-type]
+
+
+# ===========================================================================
+# FloppyData Provider Tests
+# ===========================================================================
+
+
+def test_floppydata_residential_rotating_defaults_and_location() -> None:
+    """Test FloppyData residential rotating formatting, user- prefix deduplication, and geo options."""
+    provider = RotatingProxyProvider(
+        provider_name=ProxyProviderName.FLOPPYDATA,
+        proxy_pool=ProxyPoolType.RESIDENTIAL,
+        username="user1",
+        password="passw1",
+    )
+    # Default rotating omits country, session, and rotation tokens
+    proxy_default = provider.get_proxy(sticky=False)
+    assert (
+        str(proxy_default)
+        == "http://user-user1-type-residential:passw1@geo.g-w.info:10080"
+    )
+    assert proxy_default.host == "geo.g-w.info"
+    assert proxy_default.port == 10080
+    assert proxy_default.protocol == ProxyServerProtocol.HTTP
+    assert proxy_default.extra_params == {"type": "residential"}
+
+    # Already prefixed username ('user-user1') is not double-prefixed
+    provider_prefixed = RotatingProxyProvider(
+        provider_name="floppydata",
+        proxy_pool="residential",
+        username="user-user1",
+        password="passw1",
+    )
+    assert (
+        str(provider_prefixed.get_proxy(country="us"))
+        == "http://user-user1-type-residential-country-US:passw1@geo.g-w.info:10080"
+    )
+
+    # State uses short code uppercase (works globally, e.g. US and DE)
+    proxy_us_state = provider.get_proxy(country="US", state="California", asn="AS15169")
+    assert (
+        str(proxy_us_state)
+        == "http://user-user1-type-residential-country-US-state-CA-asn-15169:passw1@geo.g-w.info:10080"
+    )
+
+    proxy_de_state = provider.get_proxy(country="DE", state="BY")
+    assert (
+        str(proxy_de_state)
+        == "http://user-user1-type-residential-country-DE-state-BY:passw1@geo.g-w.info:10080"
+    )
+
+    # City uses underscore + Title Case ('new york' -> 'New_York', 'los_angeles' -> 'Los_Angeles')
+    proxy_city_ny = provider.get_proxy(country="US", city="new york")
+    assert (
+        str(proxy_city_ny)
+        == "http://user-user1-type-residential-country-US-city-New_York:passw1@geo.g-w.info:10080"
+    )
+
+    proxy_city_la = provider.get_proxy(country="US", city="los_angeles", asn=7018)
+    assert (
+        str(proxy_city_la)
+        == "http://user-user1-type-residential-country-US-city-Los_Angeles-asn-7018:passw1@geo.g-w.info:10080"
+    )
+
+
+def test_floppydata_sticky_session_and_lifetime() -> None:
+    """Test FloppyData sticky sessions format 8-char session token and rotation-<minutes>."""
+    provider = RotatingProxyProvider(
+        provider_name=ProxyProviderName.FLOPPYDATA,
+        proxy_pool=ProxyPoolType.RESIDENTIAL,
+        username="user1",
+        password="passw1",
+    )
+    assert provider.capabilities.supports_sticky is True
+    assert provider.capabilities.supports_ip_lock is True
+    assert provider.capabilities.sticky_strategy == StickyStrategy.SESSION_ID
+    assert provider.capabilities.supports_lifetime is True
+    assert provider.capabilities.min_lifetime == timedelta(minutes=1)
+    assert provider.capabilities.max_lifetime == timedelta(minutes=60)
+
+    # Sticky without lifetime omits rotation-
+    proxy_default = provider.get_proxy(sticky=True, country="US", city="New York")
+    url_default = str(proxy_default)
+    assert url_default.startswith(
+        "http://user-user1-type-residential-country-US-city-New_York-session-"
+    )
+    assert url_default.endswith(":passw1@geo.g-w.info:10080")
+    assert "rotation-" not in url_default
+    session_id = url_default.split("-session-")[1].split(":")[0]
+    assert len(session_id) == 8
+    assert session_id.isalnum()
+
+    # Sticky with explicit lifetimes (15m, timedelta 30m, 60m)
+    proxy_15m = provider.get_sticky(country="US", lifetime="15m")
+    assert "-session-" in str(proxy_15m)
+    assert str(proxy_15m).endswith("-rotation-15:passw1@geo.g-w.info:10080")
+
+    proxy_30m = provider.get_sticky(country="US", lifetime=timedelta(minutes=30))
+    assert str(proxy_30m).endswith("-rotation-30:passw1@geo.g-w.info:10080")
+
+    proxy_60m = provider.get_sticky(country="US", lifetime=60)
+    assert str(proxy_60m).endswith("-rotation-60:passw1@geo.g-w.info:10080")
+
+
+def test_floppydata_protocols_and_ports() -> None:
+    """Test FloppyData supports HTTP (10080), HTTPS (10443), and SOCKS5 (10800), rejects SOCKS4."""
+    provider = RotatingProxyProvider(
+        provider_name=ProxyProviderName.FLOPPYDATA,
+        proxy_pool=ProxyPoolType.RESIDENTIAL,
+        username="user1",
+        password="passw1",
+    )
+    proxy_http = provider.get_proxy(protocol=ProxyServerProtocol.HTTP, country="US")
+    assert proxy_http.port == 10080
+    assert (
+        str(proxy_http)
+        == "http://user-user1-type-residential-country-US:passw1@geo.g-w.info:10080"
+    )
+
+    proxy_https = provider.get_proxy(protocol=ProxyServerProtocol.HTTPS, country="US")
+    assert proxy_https.port == 10443
+    assert (
+        str(proxy_https)
+        == "https://user-user1-type-residential-country-US:passw1@geo.g-w.info:10443"
+    )
+
+    proxy_socks5h = provider.get_proxy(
+        protocol=ProxyServerProtocol.SOCKS5, country="US"
+    )
+    assert proxy_socks5h.port == 10800
+    assert proxy_socks5h.remote_dns is True
+    assert (
+        str(proxy_socks5h)
+        == "socks5h://user-user1-type-residential-country-US:passw1@geo.g-w.info:10800"
+    )
+
+    proxy_socks5 = provider.get_proxy(
+        protocol=ProxyServerProtocol.SOCKS5, country="US", remote_dns=False
+    )
+    assert (
+        str(proxy_socks5)
+        == "socks5://user-user1-type-residential-country-US:passw1@geo.g-w.info:10800"
+    )
+
+    with pytest.raises(
+        UnsupportedParameterError,
+        match="Protocol 'socks4' is not supported by provider 'floppydata'",
+    ):
+        provider.get_proxy(protocol=ProxyServerProtocol.SOCKS4)
+
+
+def test_floppydata_mobile_and_datacenter_pools() -> None:
+    """Test FloppyData mobile and datacenter pool parameter support and ISP rejection."""
+    mobile = RotatingProxyProvider(
+        provider_name=ProxyProviderName.FLOPPYDATA,
+        proxy_pool=ProxyPoolType.MOBILE,
+        username="user1",
+        password="passw1",
+    )
+    proxy_mob = mobile.get_proxy(
+        protocol=ProxyServerProtocol.SOCKS5,
+        country="US",
+        state="NY",
+        asn=7018,
+        extra_params={"udp": "1"},
+    )
+    assert (
+        str(proxy_mob)
+        == "socks5h://user-user1-type-mobile-country-US-state-NY-asn-7018-udp-1:passw1@geo.g-w.info:10800"
+    )
+
+    dc_strict = RotatingProxyProvider(
+        provider_name=ProxyProviderName.FLOPPYDATA,
+        proxy_pool=ProxyPoolType.DATACENTER,
+        username="user1",
+        password="passw1",
+        strict=True,
+    )
+    proxy_dc = dc_strict.get_sticky(country="US", city="New York", lifetime="10m")
+    assert str(proxy_dc).startswith(
+        "http://user-user1-type-datacenter-country-US-city-New_York-session-"
+    )
+    assert str(proxy_dc).endswith("-rotation-10:passw1@geo.g-w.info:10080")
+
+    with pytest.raises(
+        UnsupportedParameterError,
+        match="Parameter 'state' is not supported by provider 'floppydata' for pool 'datacenter'",
+    ):
+        dc_strict.get_proxy(country="US", state="CA")
+
+    with pytest.raises(
+        UnsupportedParameterError,
+        match="Parameter 'asn' is not supported by provider 'floppydata' for pool 'datacenter'",
+    ):
+        dc_strict.get_proxy(country="US", asn=15169)
+
+    with pytest.raises(
+        UnsupportedParameterError,
+        match=r"Extra parameter 'udp' is not supported",
+    ):
+        dc_strict.get_proxy(
+            protocol=ProxyServerProtocol.SOCKS5, country="US", extra_params={"udp": "1"}
+        )
+
+    dc_lenient = RotatingProxyProvider(
+        provider_name=ProxyProviderName.FLOPPYDATA,
+        proxy_pool=ProxyPoolType.DATACENTER,
+        username="user1",
+        password="passw1",
+        strict=False,
+    )
+    with pytest.warns(UnsupportedParameterWarning, match="Extra parameter 'udp'"):
+        proxy_dc_lenient = dc_lenient.get_proxy(
+            protocol=ProxyServerProtocol.SOCKS5, country="US", extra_params={"udp": "1"}
+        )
+    assert "udp-" not in str(proxy_dc_lenient)
+
+    with pytest.raises(UnsupportedPoolError, match="isp"):
+        RotatingProxyProvider(
+            provider_name=ProxyProviderName.FLOPPYDATA,
+            proxy_pool=ProxyPoolType.ISP,
+            username="user1",
+            password="passw1",
+        )
+
+
+def test_floppydata_param_relations_and_extra_params() -> None:
+    """Test FloppyData state+city mutual exclusion, udp SOCKS5 requirement, and extra_params validation."""
+    provider_strict = RotatingProxyProvider(
+        provider_name=ProxyProviderName.FLOPPYDATA,
+        proxy_pool=ProxyPoolType.RESIDENTIAL,
+        username="user1",
+        password="passw1",
+        strict=True,
+    )
+    # state and city cannot be combined
+    with pytest.raises(
+        UnsupportedParameterError,
+        match="Parameters 'state' and 'city' cannot be used together",
+    ):
+        provider_strict.get_proxy(country="US", state="NY", city="New York")
+
+    # udp requires protocol:socks5
+    with pytest.raises(
+        UnsupportedParameterError,
+        match="Parameter 'udp' requires 'protocol:socks5' to be active",
+    ):
+        provider_strict.get_proxy(country="US", extra_params={"udp": "1"})
+
+    proxy_udp = provider_strict.get_proxy(
+        protocol=ProxyServerProtocol.SOCKS5, country="US", extra_params={"udp": "1"}
+    )
+    assert (
+        str(proxy_udp)
+        == "socks5h://user-user1-type-residential-country-US-udp-1:passw1@geo.g-w.info:10800"
+    )
+
+    # Invalid extra_params allowed_values and unknown extra_params
+    with pytest.raises(
+        UnsupportedParameterError,
+        match=r"Value '.*' for parameter 'udp' is not supported",
+    ):
+        provider_strict.get_proxy(
+            protocol=ProxyServerProtocol.SOCKS5, extra_params={"udp": "0"}
+        )
+
+    with pytest.raises(
+        UnsupportedParameterError,
+        match=r"Value '.*' for parameter 'type' is not supported",
+    ):
+        provider_strict.get_proxy(extra_params={"type": "mobile"})
+
+    with pytest.raises(
+        UnsupportedParameterError,
+        match=r"Extra parameter 'unknown' is not supported",
+    ):
+        provider_strict.get_proxy(extra_params={"unknown": "val"})
+
+    # Lenient mode warns and retains relations violations
+    provider_lenient = RotatingProxyProvider(
+        provider_name=ProxyProviderName.FLOPPYDATA,
+        proxy_pool=ProxyPoolType.RESIDENTIAL,
+        username="user1",
+        password="passw1",
+        strict=False,
+    )
+    with pytest.warns(
+        UnsupportedParameterWarning,
+        match="Parameters 'state' and 'city' cannot be used together",
+    ):
+        proxy_both = provider_lenient.get_proxy(
+            country="US", state="NY", city="New York"
+        )
+    assert "-state-NY-city-New_York:" in str(proxy_both)
+
+    with pytest.warns(
+        UnsupportedParameterWarning,
+        match="Parameter 'udp' requires 'protocol:socks5' to be active",
+    ):
+        proxy_udp_http = provider_lenient.get_proxy(
+            country="US", extra_params={"udp": "1"}
+        )
+    assert "-udp-1" in str(proxy_udp_http)
+
+
+def test_floppydata_unsupported_parameters_and_overrides() -> None:
+    """Test FloppyData unsupported parameters (strict vs lenient) and host/port overrides."""
+    provider_strict = RotatingProxyProvider(
+        provider_name=ProxyProviderName.FLOPPYDATA,
+        proxy_pool=ProxyPoolType.RESIDENTIAL,
+        username="user1",
+        password="passw1",
+        strict=True,
+    )
+    with pytest.raises(
+        UnsupportedParameterError,
+        match="Parameter 'continent' is not supported by provider 'floppydata'",
+    ):
+        provider_strict.get_proxy(continent="NA")
+
+    with pytest.raises(
+        UnsupportedParameterError,
+        match="Parameter 'zip_code' is not supported by provider 'floppydata'",
+    ):
+        provider_strict.get_proxy(country="US", zip_code="10001")
+
+    with pytest.raises(
+        UnsupportedParameterError,
+        match="Parameter 'os' is not supported by provider 'floppydata'",
+    ):
+        provider_strict.get_proxy(os=OSType.WINDOWS)
+
+    with pytest.raises(
+        UnsupportedParameterError,
+        match="Parameter 'ip_version' is not supported by provider 'floppydata'",
+    ):
+        provider_strict.get_proxy(ip_version=4)
+
+    with pytest.raises(
+        UnsupportedParameterError,
+        match="Parameter 'sticky_range' is not supported by provider 'floppydata'",
+    ):
+        RotatingProxyProvider(
+            provider_name=ProxyProviderName.FLOPPYDATA,
+            proxy_pool=ProxyPoolType.RESIDENTIAL,
+            username="user1",
+            password="passw1",
+            sticky_range=(1, 100),
+        )
+
+    provider_lenient = RotatingProxyProvider(
+        provider_name=ProxyProviderName.FLOPPYDATA,
+        proxy_pool=ProxyPoolType.RESIDENTIAL,
+        username="user1",
+        password="passw1",
+        strict=False,
+        host_override="custom.geo.g-w.info",
+        port_override=12080,
+    )
+    with pytest.warns(UnsupportedParameterWarning, match="zip_code"):
+        proxy = provider_lenient.get_proxy(country="US", zip_code="10001")
+    assert (
+        str(proxy)
+        == "http://user-user1-type-residential-country-US:passw1@custom.geo.g-w.info:12080"
+    )
+
+
+def test_floppydata_ip_lock_and_lifetime_conflict() -> None:
+    """Test FloppyData ip_lock formats -rotation-0 and is incompatible with lifetime."""
+    provider_strict = RotatingProxyProvider(
+        provider_name=ProxyProviderName.FLOPPYDATA,
+        proxy_pool=ProxyPoolType.RESIDENTIAL,
+        username="user1",
+        password="passw1",
+        strict=True,
+    )
+    proxy_locked = provider_strict.get_sticky(ip_lock=True, country="US")
+    url_locked = str(proxy_locked)
+    assert proxy_locked.ip_lock is True
+    assert (
+        re.search(
+            r"^http://user-user1-type-residential-country-US-session-[A-Za-z0-9]{8}-rotation-0:passw1@geo\.g-w\.info:10080$",
+            url_locked,
+        )
+        is not None
+    )
+
+    with pytest.raises(
+        UnsupportedParameterError,
+        match="Parameters 'lifetime' and 'ip_lock' cannot be used together",
+    ):
+        provider_strict.get_proxy(
+            sticky=True, ip_lock=True, lifetime="15m", country="US"
+        )
+
+    provider_lenient = RotatingProxyProvider(
+        provider_name=ProxyProviderName.FLOPPYDATA,
+        proxy_pool=ProxyPoolType.DATACENTER,
+        username="user1",
+        password="passw1",
+        strict=False,
+    )
+    with pytest.warns(
+        UnsupportedParameterWarning,
+        match="Parameters 'lifetime' and 'ip_lock' cannot be used together",
+    ):
+        proxy_warned = provider_lenient.get_proxy(
+            sticky=True, ip_lock=True, lifetime="15m", country="US"
+        )
+    assert (
+        re.search(
+            r"-type-datacenter-country-US-session-[A-Za-z0-9]{8}-rotation-0-rotation-15:",
+            str(proxy_warned),
+        )
+        is not None
+    )

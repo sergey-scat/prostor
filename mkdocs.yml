@@ -90,6 +90,7 @@ nav:
       - DataImpulse: providers/dataimpulse.md
       - Decodo: providers/decodo.md
       - Evomi: providers/evomi.md
+      - FloppyData: providers/floppydata.md
       - IPRoyal: providers/iproyal.md
       - NodeMaven: providers/nodemaven.md
       - OxyLabs: providers/oxylabs.md

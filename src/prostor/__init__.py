@@ -91,4 +91,4 @@ __all__ = [
     "register_converter",
     "unregister_converter",
 ]
-__version__ = "1.0.2"
+__version__ = "1.1.0"

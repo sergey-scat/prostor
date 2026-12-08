@@ -1,0 +1,139 @@
+name: floppydata
+supported_protocols: [http, https, socks5]
+common:
+  hosts:
+    default: geo.g-w.info
+  ports:
+    http: 10080
+    https: 10443
+    socks5: 10800
+  auth_format:
+    target: username
+    separator: "-"
+    default_style: kv
+    kv_separator: "-"
+    param_order:
+      - user
+      - type
+      - country
+      - state
+      - city
+      - asn
+      - session
+      - iplock_flag
+      - lifetime
+      - udp
+    main_params:
+      user:
+        style: kv
+        key: user
+        converters:
+          - raw
+      country:
+        style: kv
+        key: country
+        converters:
+          - get_attr_alpha_2
+          - uppercase
+      state:
+        style: kv
+        key: state
+        incompatible_with: [city]
+        converters:
+          - get_subdivision_short_code
+          - uppercase
+      city:
+        style: kv
+        key: city
+        converters:
+          - underscore
+          - titlecase
+      asn:
+        style: kv
+        key: asn
+        converters:
+          - raw
+      session:
+        style: kv
+        key: session
+        converters:
+          - raw
+      iplock_flag:
+        style: key_only
+        key: rotation-0
+      lifetime:
+        style: kv
+        key: rotation
+        converters:
+          - timedelta_to_minutes
+        min_lifetime: 1m
+        max_lifetime: 60m
+        incompatible_with: [ip_lock]
+    extra_params:
+      type:
+        style: kv
+        key: type
+        allowed_values: [residential, mobile, datacenter]
+        description: "Rotating proxy pool type ('residential', 'mobile', or 'datacenter')."
+        converters:
+          - lowercase
+      udp:
+        style: kv
+        key: udp
+        requires: [protocol:socks5]
+        allowed_values: ["1"]
+        description: "Beta. Route UDP traffic through the proxy (supported only over SOCKS5 on Residential and Mobile pools)."
+        converters:
+          - raw
+  rotation:
+    sticky:
+      strategy: session_id
+      param_name: session
+      id_length: 8
+      ip_lock:
+        iplock_flag: true
+
+pools:
+  residential:
+    auth_format:
+      extra_params:
+        type:
+          default: residential
+          allowed_values: [residential]
+    supported_main_params: [country, state, city, asn, lifetime]
+    supported_extra_params: [type, udp]
+
+  mobile:
+    auth_format:
+      extra_params:
+        type:
+          default: mobile
+          allowed_values: [mobile]
+    supported_main_params: [country, state, city, asn, lifetime]
+    supported_extra_params: [type, udp]
+
+  datacenter:
+    auth_format:
+      extra_params:
+        type:
+          default: datacenter
+          allowed_values: [datacenter]
+    supported_main_params: [country, city, lifetime]
+    supported_extra_params: [type]
+
+documentation:
+  urls:
+    index:
+      - https://floppydata.com/docs/llms.txt
+    common:
+      - https://floppydata.com/docs/proxies/basics.md
+      - https://floppydata.com/docs/proxies/parameters.md
+      - https://floppydata.com/docs/proxies/socks5.md
+      - https://floppydata.com/docs/proxies/limits.md
+      - https://floppydata.com/docs/guides/rotating-proxy.md
+      - https://floppydata.com/docs/guides/static-ips.md
+      - https://floppydata.com/docs/api-reference/v2/endpoint/rotating-connection.md
+      - https://floppydata.com/docs/api-reference/v2/endpoint/rotating-locations.md
+      - https://floppydata.com/docs/api-reference/v2/endpoint/rotating-subusers-list.md
+    mobile:
+      - https://floppydata.com/docs/proxies/mobile.md

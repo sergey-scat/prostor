@@ -26,6 +26,7 @@ type ProviderNameInput = (
         "dataimpulse",
         "decodo",
         "evomi",
+        "floppydata",
         "iproyal",
         "nodemaven",
         "oxylabs",

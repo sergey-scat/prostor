@@ -31,6 +31,7 @@ class ProxyProviderName(StrEnum):
     DATAIMPULSE = "dataimpulse"
     DECODO = "decodo"
     EVOMI = "evomi"
+    FLOPPYDATA = "floppydata"
     IPROYAL = "iproyal"
     NODEMAVEN = "nodemaven"
     OXYLABS = "oxylabs"

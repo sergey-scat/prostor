@@ -10,7 +10,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
 [![Type Checked: ty](https://img.shields.io/badge/type%20checked-ty-blueviolet.svg)](https://github.com/astral-sh/ty)
-[![Tests](https://img.shields.io/badge/tests-1038%20passed-success.svg)](https://github.com/sergey-scat/prostor)
+[![Tests](https://img.shields.io/badge/tests-1053%20passed-success.svg)](https://github.com/sergey-scat/prostor)
 [![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)](https://github.com/sergey-scat/prostor)
 
 A clean, declarative, high-performance Python library for generating rotating and sticky proxy connection strings and data objects. Seamlessly switch between proxy providers with **zero changes** to your scraping and automation logic.
@@ -95,13 +95,13 @@ flowchart TD
 ## Key Features
 
 - **Unified API**: One method (`get_proxy()`) across all providers.
-- **11 Built-in Benchmark Providers**: Byteful, DataImpulse, Decodo, Evomi, IPRoyal, NodeMaven, OxyLabs, PacketStream, Proxy-Seller, SOAX, and WebShare.
+- **12 Built-in Benchmark Providers**: Byteful, DataImpulse, Decodo, Evomi, FloppyData, IPRoyal, NodeMaven, OxyLabs, PacketStream, Proxy-Seller, SOAX, and WebShare.
 - **Multiple Proxy Pools**: Residential, Mobile, Datacenter, and ISP pools.
 - **Rich Geographic & Network Targeting**: Country, state/province, city, postal/ZIP code, ASN, and OS fingerprint targeting, plus provider-specific `extra_params` (e.g., Evomi `http3`/`adblock`, SOAX `network`/`onerror`, Byteful `smartpath`, IPRoyal `streaming`/`region`).
 - **ISO 3166 Validation & Normalization**: Built-in integration with `pycountry` to normalize countries, codes, and subdivisions automatically.
 - **Flexible Session Lifetimes**: Integer minutes, human-friendly duration strings (`"30s"`, `"10m"`, `"2h"`, `"1d"`), or `datetime.timedelta`.
 - **Dual Sticky Session Support**: Transparent handling of both session ID generation (cryptographically secure) and dynamic gateway port-range allocation.
-- **Strict Sticky IP Lock (`ip_lock=True`)**: Enforce hard sticky sessions that prevent proxy providers from silently switching exit nodes when an IP disconnects. Supported via alternative session keys (Decodo, OxyLabs, Evomi) or suffix flags (SOAX, NodeMaven, IPRoyal).
+- **Strict Sticky IP Lock (`ip_lock=True`)**: Enforce hard sticky sessions that prevent proxy providers from silently switching exit nodes when an IP disconnects. Supported via alternative session keys (Decodo, OxyLabs, Evomi) or suffix flags (SOAX, NodeMaven, IPRoyal, FloppyData).
 - **Fail-Fast by Default & Graceful Fallback**: Strict validation (`strict=True`) prevents silent targeting misconfigurations in production by raising `UnsupportedParameterError`. Lenient mode (`strict=False`) emits `UnsupportedParameterWarning` and safely omits unsupported targeting features.
 - **Log-Safe Credentials & Client Adapters**: Built-in [`ProxyServer`](https://github.com/sergey-scat/proxy-string) automatically masks passwords (`'***'`) and provides `.prepare_for(...)` adapters for popular networking libraries.
 - **Declarative, DRY & Extensible**: Provider rules are defined in YAML with deep dictionary merging and pool inheritance (`extends`). Add or customize providers without code duplication.

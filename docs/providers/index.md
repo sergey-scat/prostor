@@ -1,6 +1,6 @@
 # Supported Providers
 
-`prostor` ships with built-in declarative YAML configurations for **11 rotating proxy providers** across Residential, Mobile, Datacenter, and ISP pools.
+`prostor` ships with built-in declarative YAML configurations for **12 rotating proxy providers** across Residential, Mobile, Datacenter, and ISP pools.
 
 !!! note "Affiliate Disclosure"
     Some provider links on this page and individual provider pages are affiliate links. Signing up through them helps support the maintenance of `prostor` at no extra cost to you.
@@ -21,6 +21,7 @@ Click any provider name to view its full capability card, pool hosts/ports, para
 | [DataImpulse](dataimpulse.md) | `dataimpulse` | Res, Mob, DC | — | Pay-as-you-go pricing, geohash & exclusion filters (`nocr`, `noasn`) | [Sign up →](https://dataimpulse.com/?aff=4d3164d8-b6af-4603-976e-048161ae0b24) |
 | [Decodo](decodo.md) | `decodo` | Res, Mob, DC, ISP | DC, ISP | Full 4-pool coverage, OS/IPv6 targeting & port-range sticky | [Website →](https://decodo.com) |
 | [Evomi](evomi.md) | `evomi` | Res, Mob, DC | ISP | Deepest filtering (14 extra flags: HTTP/3, adblock, latency, cache) | [Sign up →](https://evomi.com?p=BIZ1SE6CYP) |
+| [FloppyData](floppydata.md) | `floppydata` | Res, Mob, DC | DC, ISP | Single gateway (`geo.g-w.info`), global state/city, `ip_lock` & SOCKS5 UDP beta | [Sign up →](https://floppydata.com?ref=3A3FCE62FC) |
 | [IPRoyal](iproyal.md) | `iproyal` | Res, Mob* | DC, ISP, Mob | Non-expiring residential traffic, `ip_lock` & streaming presets | [Sign up →](https://iproyal.com/?r=prostor) |
 | [NodeMaven](nodemaven.md) | `nodemaven` | Res, Mob | ISP | High IP quality, IPv4 filtering & `ip_lock` | `PROSTOR35` (**35% off** Res/Mob)<br>`PROSTOR25` (**25% off** ISP) |
 | [OxyLabs](oxylabs.md) | `oxylabs` | Res, Mob, DC, ISP | ISP | Enterprise scale, all 4 pools, `ip_lock` & port-range sticky | `PROSTOR` (**30% off** 1st mo) |
@@ -45,6 +46,7 @@ Click any provider name to view its full capability card, pool hosts/ports, para
 | [DataImpulse](dataimpulse.md) | ✅ | ✅ | ✅ | ✅* | ❌ |
 | [Decodo](decodo.md) | ✅ | ✅ | ✅ | ✅ | ✅* |
 | [Evomi](evomi.md) | ✅ | ✅ | ✅ | ✅* | ❌ |
+| [FloppyData](floppydata.md) | ✅ | ✅ | ✅ | ✅* | ❌ |
 | [IPRoyal](iproyal.md) | ✅ | ✅ | ✅ | ❌ | ❌ |
 | [NodeMaven](nodemaven.md) | ✅ | ❌ | ✅ | ✅* | ❌ |
 | [OxyLabs](oxylabs.md) | ✅ | ✅ | ✅ | ✅ | ✅* |
@@ -61,7 +63,7 @@ Click any provider name to view its full capability card, pool hosts/ports, para
 
 ### Residential Pool
 
-All 11 built-in providers support the `ProxyPoolType.RESIDENTIAL` pool.
+All 12 built-in providers support the `ProxyPoolType.RESIDENTIAL` pool.
 
 #### Geo Targeting
 
@@ -71,6 +73,7 @@ All 11 built-in providers support the `ProxyPoolType.RESIDENTIAL` pool.
 | [DataImpulse](dataimpulse.md) | ❌ | ✅ | ✅† | ✅ | ✅ |
 | [Decodo](decodo.md) | ✅ | ✅ | ✅† | ✅ | ✅† |
 | [Evomi](evomi.md) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [FloppyData](floppydata.md) | ❌ | ✅ | ✅ | ✅ | ❌ |
 | [IPRoyal](iproyal.md) | ✅ | ✅ | ✅† | ✅ | ❌ |
 | [NodeMaven](nodemaven.md) | ❌ | ✅ | ✅ | ✅ | ✅† |
 | [OxyLabs](oxylabs.md) | ✅ | ✅ | ✅† | ✅ | ✅† |
@@ -87,6 +90,7 @@ All 11 built-in providers support the `ProxyPoolType.RESIDENTIAL` pool.
 | [DataImpulse](dataimpulse.md) | ✅ | ❌ | ❌ | 1m – 120m | ❌ | 8 |
 | [Decodo](decodo.md) | ✅ | ✅ | ✅ | 1m – 24h | ✅ | 1 |
 | [Evomi](evomi.md) | ✅ | ✅ | ❌ | 1m – 24h | ✅ | 14 |
+| [FloppyData](floppydata.md) | ✅ | ❌ | ❌ | 1m – 60m | ✅ | 2 |
 | [IPRoyal](iproyal.md) | ❌ | ❌ | ❌ | 1s – 7d | ✅ | 7 |
 | [NodeMaven](nodemaven.md) | ❌ | ❌ | ✅ | 1m – 24h | ✅ | 3 |
 | [OxyLabs](oxylabs.md) | ✅ | ✅ | ✅ | 1m – 24h | ✅ | 2 |
@@ -97,7 +101,7 @@ All 11 built-in providers support the `ProxyPoolType.RESIDENTIAL` pool.
 
 ### Mobile Pool
 
-7 providers support the `ProxyPoolType.MOBILE` pool.
+8 providers support the `ProxyPoolType.MOBILE` pool.
 
 #### Geo Targeting
 
@@ -107,6 +111,7 @@ All 11 built-in providers support the `ProxyPoolType.RESIDENTIAL` pool.
 | [DataImpulse](dataimpulse.md) | ❌ | ✅ | ✅† | ✅ | ✅ |
 | [Decodo](decodo.md) | ✅ | ✅ | ✅† | ✅ | ✅† |
 | [Evomi](evomi.md) | ✅ | ✅ | ✅ | ✅ | ❌ |
+| [FloppyData](floppydata.md) | ❌ | ✅ | ✅ | ✅ | ❌ |
 | [NodeMaven](nodemaven.md) | ❌ | ✅ | ✅ | ✅ | ✅† |
 | [OxyLabs](oxylabs.md) | ✅ | ✅ | ✅† | ✅ | ❌ |
 | [SOAX](soax.md) | ❌ | ✅ | ✅ | ✅ | ✅ |
@@ -119,13 +124,14 @@ All 11 built-in providers support the `ProxyPoolType.RESIDENTIAL` pool.
 | [DataImpulse](dataimpulse.md) | ✅ | ❌ | ❌ | 1m – 120m | ❌ | 8 |
 | [Decodo](decodo.md) | ✅ | ❌ | ❌ | 1m – 24h | ✅ | 1 |
 | [Evomi](evomi.md) | ❌ | ❌ | ❌ | 1m – 24h | ✅ | 2 |
+| [FloppyData](floppydata.md) | ✅ | ❌ | ❌ | 1m – 60m | ✅ | 2 |
 | [NodeMaven](nodemaven.md) | ❌ | ❌ | ✅ | 1m – 24h | ✅ | 4 |
 | [OxyLabs](oxylabs.md) | ✅ | ❌ | ❌ | 1m – 24h | ✅ | 0 |
 | [SOAX](soax.md) | ✅ | ❌ | ❌ | 10s – 7d | ✅ | 5 |
 
 ### Datacenter Pool
 
-5 providers support the `ProxyPoolType.DATACENTER` pool.
+6 providers support the `ProxyPoolType.DATACENTER` pool.
 
 #### Geo Targeting
 
@@ -134,6 +140,7 @@ All 11 built-in providers support the `ProxyPoolType.RESIDENTIAL` pool.
 | [DataImpulse](dataimpulse.md) | ❌ | ✅ | ✅† | ✅ | ✅ |
 | [Decodo](decodo.md) | ❌ | ✅ | ✅† | ✅ | ❌ |
 | [Evomi](evomi.md) | ✅ | ✅ | ❌ | ❌ | ❌ |
+| [FloppyData](floppydata.md) | ❌ | ✅ | ❌ | ✅ | ❌ |
 | [OxyLabs](oxylabs.md) | ❌ | ✅ | ❌ | ❌ | ❌ |
 | [WebShare](webshare.md) | ❌ | ✅ | ❌ | ❌ | ❌ |
 
@@ -144,6 +151,7 @@ All 11 built-in providers support the `ProxyPoolType.RESIDENTIAL` pool.
 | [DataImpulse](dataimpulse.md) | ✅ | ❌ | ❌ | 1m – 120m | ❌ | 8 |
 | [Decodo](decodo.md) | ✅ | ❌ | ❌ | ❌ | ❌ | 1 |
 | [Evomi](evomi.md) | ❌ | ❌ | ❌ | 1m – 24h | ✅ | 1 |
+| [FloppyData](floppydata.md) | ❌ | ❌ | ❌ | 1m – 60m | ✅ | 1 |
 | [OxyLabs](oxylabs.md) | ❌ | ❌ | ❌ | ❌ | ❌ | 0 |
 | [WebShare](webshare.md) | ❌ | ❌ | ❌ | ❌ | ❌ | 0 |
 
@@ -171,13 +179,14 @@ All 11 built-in providers support the `ProxyPoolType.RESIDENTIAL` pool.
 
 ## Static Proxy Pools (`StaticProxyPool`)
 
-8 providers also offer static proxy lists (dedicated or shared Datacenter, ISP, and Mobile IPs downloaded from the provider dashboard). Use [`StaticProxyPool`](../guides/static-pools.md) for thread-safe client-side rotation, consumption tracking, and dead-proxy quarantine:
+9 providers also offer static proxy lists (dedicated or shared Datacenter, ISP, and Mobile IPs downloaded from the provider dashboard). Use [`StaticProxyPool`](../guides/static-pools.md) for thread-safe client-side rotation, consumption tracking, and dead-proxy quarantine:
 
 | Provider | Static Pools | Usage in `prostor` |
 |---|---|---|
 | [Byteful](byteful.md) | Datacenter, ISP | `StaticProxyPool.from_file(...)` |
 | [Decodo](decodo.md) | Datacenter, ISP | `StaticProxyPool.from_file(...)` |
 | [Evomi](evomi.md) | ISP | `StaticProxyPool.from_file(...)` |
+| [FloppyData](floppydata.md) | Datacenter, ISP | `StaticProxyPool.from_file(...)` |
 | [IPRoyal](iproyal.md) | Datacenter, ISP, Mobile | `StaticProxyPool.from_file(...)` |
 | [NodeMaven](nodemaven.md) | ISP | `StaticProxyPool.from_file(...)` |
 | [OxyLabs](oxylabs.md) | ISP | `StaticProxyPool.from_file(...)` |

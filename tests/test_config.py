@@ -221,6 +221,7 @@ def test_load_config_cache_normalizes_relative_paths(
         ProxyProviderName.DECODO,
         ProxyProviderName.SOAX,
         ProxyProviderName.EVOMI,
+        ProxyProviderName.FLOPPYDATA,
         ProxyProviderName.NODEMAVEN,
         ProxyProviderName.PROXYSELLER,
     ],
@@ -249,6 +250,41 @@ def test_load_provider_config_oxylabs_isp_pool_resolved() -> None:
     assert resolved.rotation.sticky.min_port == 8001
     assert resolved.rotation.sticky.max_port == 63000
     assert resolved.supported_params == frozenset({"country"})
+
+
+def test_load_provider_config_floppydata_pools_resolved() -> None:
+    """Test FloppyData bundled config resolves residential, mobile, and datacenter pools."""
+    config = load_provider_config(ProxyProviderName.FLOPPYDATA)
+    assert config.supported_protocols == (
+        ProxyServerProtocol.HTTP,
+        ProxyServerProtocol.HTTPS,
+        ProxyServerProtocol.SOCKS5,
+    )
+    assert set(config.pools) == {
+        ProxyPoolType.RESIDENTIAL,
+        ProxyPoolType.MOBILE,
+        ProxyPoolType.DATACENTER,
+    }
+
+    res = resolve_pool_config(config, ProxyPoolType.RESIDENTIAL)
+    assert res.hosts == {"default": "geo.g-w.info"}
+    assert res.ports == {"http": 10080, "https": 10443, "socks5": 10800}
+    assert not res.rotation.rotation_flag
+    assert "state" in res.supported_main_params
+    assert "asn" in res.supported_main_params
+    assert "udp" in res.supported_extra_params
+    assert res.auth_format.extra_params["type"].default == "residential"
+
+    dc = resolve_pool_config(config, ProxyPoolType.DATACENTER)
+    assert dc.hosts == {"default": "geo.g-w.info"}
+    assert dc.ports == {"http": 10080, "https": 10443, "socks5": 10800}
+    assert "country" in dc.supported_main_params
+    assert "city" in dc.supported_main_params
+    assert "lifetime" in dc.supported_main_params
+    assert "state" not in dc.supported_main_params
+    assert "asn" not in dc.supported_main_params
+    assert "udp" not in dc.supported_extra_params
+    assert dc.auth_format.extra_params["type"].default == "datacenter"
 
 
 def test_load_provider_config_decodo_all_pools_resolved() -> None:
@@ -1065,6 +1101,13 @@ def test_iplock_config_both_specified_raises_configuration_error() -> None:
             None,
             True,
             False,
+        ),
+        (
+            ProxyProviderName.FLOPPYDATA,
+            ProxyPoolType.RESIDENTIAL,
+            None,
+            True,
+            True,
         ),
     ],
 )
