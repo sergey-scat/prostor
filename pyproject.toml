@@ -65,6 +65,9 @@ docs = [
     "mkdocs-material>=9.8.1",
     "mkdocstrings[python]>=1.0.8",
 ]
+live-test = [
+    "httpx2[brotli,http2,socks]>=2.18.1",
+]
 
 [tool.hatch.version]
 path = "src/prostor/__init__.py"
