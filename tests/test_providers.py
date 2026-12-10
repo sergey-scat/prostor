@@ -47,7 +47,7 @@ def test_iproyal_residential_sticky_matches_example() -> None:
 
     url = str(proxy)
     assert url.startswith(
-        "http://user1:passw1_country-us_state-newyork_city-newyork_session-"
+        "http://user1:passw1_country-us_state-newyork_city-newyorkcity_session-"
     )
     assert url.endswith("_lifetime-2h@geo.iproyal.com:12321")
     assert proxy.host == "geo.iproyal.com"
@@ -1824,7 +1824,7 @@ def test_get_sticky_with_targeting_matches_get_proxy_sticky() -> None:
         city="New York",
     )
     assert "country-us" in sticky_conn.password
-    assert "city-newyork" in sticky_conn.password
+    assert "city-newyorkcity" in sticky_conn.password
     assert "lifetime-2h" in sticky_conn.password
     assert "session-" in sticky_conn.password
 
@@ -4669,4 +4669,77 @@ def test_floppydata_ip_lock_and_lifetime_conflict() -> None:
             str(proxy_warned),
         )
         is not None
+    )
+
+
+@pytest.mark.parametrize(
+    ("city_input", "expected_wire_city"),
+    [
+        ("California", "californiacity"),
+        ("Delaware", "delawarecity"),
+        ("Kansas", "kansascity"),
+        ("New York", "newyorkcity"),
+        ("Oklahoma", "oklahomacity"),
+        ("Oregon", "oregoncity"),
+        ("Washington", "washingtoncity"),
+        ("Wyoming", "wyomingcity"),
+        ("new york", "newyorkcity"),
+        ("new_york", "newyorkcity"),
+        ("new-york", "newyorkcity"),
+        ("newyork", "newyorkcity"),
+        ("New York City", "newyorkcity"),
+        ("newyorkcity", "newyorkcity"),
+    ],
+)
+def test_iproyal_us_homonymous_cities_append_city_suffix(
+    city_input: str, expected_wire_city: str
+) -> None:
+    """Test IPRoyal appends 'city' suffix for US cities sharing names with states."""
+    provider = RotatingProxyProvider(
+        provider_name=ProxyProviderName.IPROYAL,
+        proxy_pool=ProxyPoolType.RESIDENTIAL,
+        username="user1",
+        password="passw1",
+    )
+    proxy = provider.get_proxy(country="US", city=city_input)
+    assert f"_country-us_city-{expected_wire_city}" in proxy.password
+    assert proxy.city == city_input.strip()
+
+
+@pytest.mark.parametrize(
+    ("country_input", "city_input", "expected_wire_city"),
+    [
+        ("US", "Los Angeles", "losangeles"),
+        ("GB", "Washington", "washington"),
+        ("CA", "Delaware", "delaware"),
+        ("United States", "New York", "newyorkcity"),
+        ("USA", "Oklahoma", "oklahomacity"),
+    ],
+)
+def test_iproyal_city_suffix_applies_only_for_us_country(
+    country_input: str, city_input: str, expected_wire_city: str
+) -> None:
+    """Test IPRoyal applies city suffix only when country resolves to US."""
+    provider = RotatingProxyProvider(
+        provider_name=ProxyProviderName.IPROYAL,
+        proxy_pool=ProxyPoolType.RESIDENTIAL,
+        username="user1",
+        password="passw1",
+    )
+    proxy = provider.get_proxy(country=country_input, city=city_input)
+    assert f"_city-{expected_wire_city}" in proxy.password
+
+
+def test_iproyal_us_state_and_homonymous_city_combined() -> None:
+    """Test IPRoyal distinguishes state and homonymous city when both are specified."""
+    provider = RotatingProxyProvider(
+        provider_name=ProxyProviderName.IPROYAL,
+        proxy_pool=ProxyPoolType.RESIDENTIAL,
+        username="user1",
+        password="passw1",
+    )
+    proxy = provider.get_proxy(country="US", state="NY", city="New York")
+    assert (
+        str(proxy)
+        == "http://user1:passw1_country-us_state-newyork_city-newyorkcity@geo.iproyal.com:12321"
     )

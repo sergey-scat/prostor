@@ -10,7 +10,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
 [![Type Checked: ty](https://img.shields.io/badge/type%20checked-ty-blueviolet.svg)](https://github.com/astral-sh/ty)
-[![Tests](https://img.shields.io/badge/tests-1053%20passed-success.svg)](https://github.com/sergey-scat/prostor)
+[![Tests](https://img.shields.io/badge/tests-1127%20passed-success.svg)](https://github.com/sergey-scat/prostor)
 [![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)](https://github.com/sergey-scat/prostor)
 
 A clean, declarative, high-performance Python library for generating rotating and sticky proxy connection strings and data objects. Seamlessly switch between proxy providers with **zero changes** to your scraping and automation logic.
@@ -58,7 +58,7 @@ proxy = provider.get_sticky(
 )
 
 print(proxy.url)
-# http://my_username:my_password_country-us_state-newyork_city-newyork_session-A1b2C3d4_lifetime-2h@geo.iproyal.com:12321
+# http://my_username:my_password_country-us_state-newyork_city-newyorkcity_session-A1b2C3d4_lifetime-2h@geo.iproyal.com:12321
 ```
 
 ---

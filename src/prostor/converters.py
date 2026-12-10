@@ -4,8 +4,8 @@ import math
 import re
 import threading
 import unicodedata
-from collections.abc import Callable
-from typing import Any, overload
+from collections.abc import Callable, Mapping
+from typing import Any, cast, overload
 
 from prostor.exceptions import ConfigurationError
 
@@ -261,6 +261,18 @@ _IPROYAL_CONTINENT_MAP: dict[str, str] = {
     "na": "northamerica",
     "sa": "southlatinamerica",
 }
+_IPROYAL_US_HOMONYMOUS_CITIES: frozenset[str] = frozenset(
+    {
+        "california",
+        "delaware",
+        "kansas",
+        "newyork",
+        "oklahoma",
+        "oregon",
+        "washington",
+        "wyoming",
+    }
+)
 _NODEMAVEN_IPV4_MAP: dict[str, str] = {
     "4": "true",
     "ipv4": "true",
@@ -348,6 +360,43 @@ def transform_ip_version_to_nodemaven_ipv4(value: Any) -> str:
         _NODEMAVEN_IPV4_MAP,
         "Unsupported IP version for NodeMaven ipv4 targeting",
     )
+
+
+def _is_us_country(country: Any) -> bool:
+    """Return True if country represents the United States ('US')."""
+    if country is None:
+        return False
+    if hasattr(country, "alpha_2"):
+        return str(country.alpha_2).strip().upper() == "US"
+    return str(country).strip().upper() in ("US", "USA", "UNITED STATES")
+
+
+def transform_iproyal_us_city_suffix(
+    value: Any,
+    context: Mapping[str, Any] | None = None,
+) -> str:
+    """Append 'City' suffix for IPRoyal US cities whose names match US states.
+
+    IPRoyal requires a 'City' suffix for certain US cities whose names collide
+    with state names (California, Delaware, Kansas, New York, Oklahoma, Oregon,
+    Washington, Wyoming). When ``context`` indicates ``country`` is the United
+    States and the compacted lowercase city name matches one of these 8 cities,
+    ``' City'`` is appended. Values that already include ``'City'`` or belong
+    to other countries are returned unchanged as a string.
+
+    Args:
+        value: City value to transform.
+        context: Optional mapping of active proxy parameters (expects ``'country'``).
+
+    Returns:
+        City string with ``' City'`` suffix appended when applicable.
+    """
+    city_str = str(value)
+    if context is None or not _is_us_country(context.get("country")):
+        return city_str
+    if transform_compact(city_str).lower() in _IPROYAL_US_HOMONYMOUS_CITIES:
+        return f"{city_str} City"
+    return city_str
 
 
 # ---------------------------------------------------------------------------
@@ -502,6 +551,7 @@ _REGISTRY: dict[str, Callable[[Any], str]] = {
     "os_to_evomi_device": transform_os_to_evomi_device,
     "continent_to_name": transform_continent_to_name,
     "continent_to_iproyal_region": transform_continent_to_iproyal_region,
+    "iproyal_us_city_suffix": transform_iproyal_us_city_suffix,
     "ip_version_to_nodemaven_ipv4": transform_ip_version_to_nodemaven_ipv4,
     # Atomic numbers and unit formatters
     "raw": transform_raw,
@@ -515,6 +565,7 @@ _REGISTRY: dict[str, Callable[[Any], str]] = {
 
 _REGISTRY_LOCK = threading.RLock()
 _BUILTIN_CONVERTERS: frozenset[str] = frozenset(_REGISTRY)
+_CONTEXT_CONVERTERS: frozenset[str] = frozenset({"iproyal_us_city_suffix"})
 
 
 def get_converter(name: str) -> Callable[[Any], str]:
@@ -534,6 +585,32 @@ def get_converter(name: str) -> Callable[[Any], str]:
             return _REGISTRY[name]
         except KeyError as err:
             raise ConfigurationError(f"Unknown parameter converter: '{name}'") from err
+
+
+def apply_converter(
+    name: str,
+    value: Any,
+    context: Mapping[str, Any] | None = None,
+) -> str:
+    """Retrieve and execute a registered converter with optional parameter context.
+
+    Args:
+        name: Registered converter name.
+        value: Parameter value to transform.
+        context: Optional read-only mapping of active parameters.
+
+    Returns:
+        Transformed string value.
+
+    Raises:
+        ConfigurationError: If converter name is not found in registry.
+    """
+    fn = get_converter(name)
+    if name in _CONTEXT_CONVERTERS:
+        return cast("Callable[[Any, Mapping[str, Any] | None], str]", fn)(
+            value, context
+        )
+    return fn(value)
 
 
 @overload

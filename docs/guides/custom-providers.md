@@ -202,6 +202,7 @@ Converters transform input Python values into provider-formatted strings:
 - `os_to_evomi_device`: Maps `OSType` to Evomi device strings (`windows`, `apple`, `unix`).
 - `continent_to_name`: Maps continent code to full English continent name (`"na"` → `"North America"`).
 - `continent_to_iproyal_region`: Maps continent code (`af`, `eu`, `na`, `sa`) to IPRoyal region wire values (`"northamerica"`, etc.).
+- `iproyal_us_city_suffix`: Context-aware converter that idempotently appends `" City"` when `country` is `"US"` and the city matches one of the 8 US state-homonymous cities (`California`, `Delaware`, `Kansas`, `New York`, `Oklahoma`, `Oregon`, `Washington`, `Wyoming`).
 - `ip_version_to_nodemaven_ipv4`: Maps IPv4 (`4` / `"ipv4"`) to NodeMaven's `"true"` flag value.
 
 ### Duration & Unit Formatters

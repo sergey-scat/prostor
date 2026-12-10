@@ -51,7 +51,7 @@ provider = RotatingProxyProvider(
 
 ## Targeting & Parameter Rules
 
-- **Geographic Targeting:** `continent` (`af`, `eu`, `na`, `sa`), `country`, `state` (**US only**), `city`.
+- **Geographic Targeting:** `continent` (`af`, `eu`, `na`, `sa`), `country`, `state` (**US only**), `city` (when `country="US"`, cities sharing names with states — `California`, `Delaware`, `Kansas`, `New York`, `Oklahoma`, `Oregon`, `Washington`, `Wyoming` — automatically receive the `city` suffix, e.g., `newyorkcity`).
 - **Sticky Sessions:** 8-character session ID (`_session-<id>`), supports `lifetime` from **1 second** up to **7 days** (formatted optimally in HMS units).
 - **IP Lock:** Supported via `ip_lock=True` (`_killswitch-1`) and **can be combined with `lifetime`**.
 - **Mutual Exclusions:** `continent` is incompatible with `extra_params={"region": ...}`.
@@ -111,7 +111,7 @@ provider = RotatingProxyProvider(
         extra_params={"streaming": "1"},
     )
     print(proxy.url)
-    # http://my_user:my_pass_country-us_city-newyork_streaming-1_session-lFG3LxNj_killswitch-1_lifetime-2h@geo.iproyal.com:12321
+    # http://my_user:my_pass_country-us_city-newyorkcity_streaming-1_session-lFG3LxNj_killswitch-1_lifetime-2h@geo.iproyal.com:12321
     ```
 
 === "Static Pool (StaticProxyPool)"

@@ -8,7 +8,7 @@
 [![PyPI version](https://img.shields.io/pypi/v/prostor.svg)](https://pypi.org/project/prostor/)
 [![Python Version](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/sergey-scat/prostor/blob/main/LICENSE)
-[![Tests](https://img.shields.io/badge/tests-1053%20passed-success.svg)](https://github.com/sergey-scat/prostor)
+[![Tests](https://img.shields.io/badge/tests-1127%20passed-success.svg)](https://github.com/sergey-scat/prostor)
 [![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)](https://github.com/sergey-scat/prostor)
 [![Documentation](https://img.shields.io/badge/docs-MkDocs-blue.svg)](https://sergey-scat.github.io/prostor/)
 
@@ -29,7 +29,7 @@ Every proxy provider invents its own incompatible auth syntax:
 
 ```text
 # IPRoyal (modifiers in password, underscore delimiter)
-http://user:pass_country-us_city-newyork_session-A1b2C3d4_lifetime-1h@geo.iproyal.com:12321
+http://user:pass_country-us_city-newyorkcity_session-A1b2C3d4_lifetime-1h@geo.iproyal.com:12321
 
 # DataImpulse (modifiers in username, "__" + ";" + "." delimiters)
 http://user__cr.us;city.newyork;sessid.e84b2c1a;sessttl.60:pass@gw.dataimpulse.com:823

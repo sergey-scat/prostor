@@ -53,6 +53,7 @@ common:
       city:
         style: kv
         converters:
+          - iproyal_us_city_suffix
           - compact
           - lowercase
       session:

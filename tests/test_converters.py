@@ -5,6 +5,7 @@ from datetime import timedelta
 import pycountry
 import pytest
 from prostor.converters import (
+    apply_converter,
     extract_attr_alpha_2,
     extract_attr_alpha_3,
     extract_attr_code,
@@ -20,6 +21,7 @@ from prostor.converters import (
     transform_dot,
     transform_hyphen,
     transform_ip_version_to_nodemaven_ipv4,
+    transform_iproyal_us_city_suffix,
     transform_letters_underscore,
     transform_lowercase,
     transform_os_to_evomi_device,
@@ -614,6 +616,7 @@ def test_ip_version_str_returns_numeric_value() -> None:
         "os_to_evomi_device",
         "continent_to_name",
         "continent_to_iproyal_region",
+        "iproyal_us_city_suffix",
         "ip_version_to_nodemaven_ipv4",
         "raw",
         "timedelta_to_dhm",
@@ -762,3 +765,54 @@ def test_register_and_unregister_converter_strips_surrounding_whitespace() -> No
         assert get_converter("padded_custom_conv")("val") == "ok:val"
     finally:
         unregister_converter("  padded_custom_conv  ")
+
+
+@pytest.mark.parametrize(
+    ("city", "country", "expected"),
+    [
+        ("California", pycountry.countries.get(alpha_2="US"), "California City"),
+        ("Delaware", pycountry.countries.get(alpha_2="US"), "Delaware City"),
+        ("Kansas", pycountry.countries.get(alpha_2="US"), "Kansas City"),
+        ("New York", pycountry.countries.get(alpha_2="US"), "New York City"),
+        ("Oklahoma", pycountry.countries.get(alpha_2="US"), "Oklahoma City"),
+        ("Oregon", pycountry.countries.get(alpha_2="US"), "Oregon City"),
+        ("Washington", pycountry.countries.get(alpha_2="US"), "Washington City"),
+        ("Wyoming", pycountry.countries.get(alpha_2="US"), "Wyoming City"),
+        ("new york", "US", "new york City"),
+        ("new_york", "usa", "new_york City"),
+        ("new-york", "United States", "new-york City"),
+        ("New  York", "us", "New  York City"),
+        ("newyork", "US", "newyork City"),
+        ("New York City", "US", "New York City"),
+        ("newyorkcity", "US", "newyorkcity"),
+        ("new_york_city", "US", "new_york_city"),
+        ("Los Angeles", "US", "Los Angeles"),
+        ("Washington", pycountry.countries.get(alpha_2="GB"), "Washington"),
+        ("New York", "CA", "New York"),
+        ("Washington", None, "Washington"),
+    ],
+)
+def test_transform_iproyal_us_city_suffix_various_inputs_correct_result(
+    city: str,
+    country: object,
+    expected: str,
+) -> None:
+    """Test transform_iproyal_us_city_suffix appends 'City' only for matching US cities."""
+    assert transform_iproyal_us_city_suffix(city, {"country": country}) == expected
+
+
+def test_transform_iproyal_us_city_suffix_without_context_returns_unchanged() -> None:
+    """Test transform_iproyal_us_city_suffix returns input unchanged when context is omitted or empty."""
+    assert transform_iproyal_us_city_suffix("New York") == "New York"
+    assert transform_iproyal_us_city_suffix("New York", {}) == "New York"
+
+
+def test_apply_converter_handles_standard_and_context_converters() -> None:
+    """Test apply_converter passes context to context-aware converters and ignores it for standard ones."""
+    assert apply_converter("lowercase", "New York", {"country": "US"}) == "new york"
+    assert (
+        apply_converter("iproyal_us_city_suffix", "New York", {"country": "US"})
+        == "New York City"
+    )
+    with pytest.raises(ConfigurationError, match="Unknown parameter converter"):
+        apply_converter("unknown_conv", "value")

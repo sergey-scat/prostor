@@ -4,10 +4,12 @@ import math
 import secrets
 import string
 import warnings
+from collections.abc import Mapping
 from datetime import timedelta
+from types import MappingProxyType
 from typing import Any
 
-from prostor.converters import get_converter
+from prostor.converters import apply_converter
 from prostor.exceptions import (
     ConfigurationError,
     UnsupportedParameterError,
@@ -564,14 +566,18 @@ def _resolve_session(
     return None
 
 
-def _convert_param_value(raw_val: Any, rule: ParamRuleConfig | None) -> str:
+def _convert_param_value(
+    raw_val: Any,
+    rule: ParamRuleConfig | None,
+    context: Mapping[str, Any] | None = None,
+) -> str:
     """Apply default or sequential converter chain to transform parameter value."""
     if rule and rule.default is not None and raw_val == rule.default:
         return rule.default
     if rule and rule.converters:
         val: Any = raw_val
         for conv_name in rule.converters:
-            val = get_converter(conv_name)(val)
+            val = apply_converter(conv_name, val, context=context)
         return str(val)
     return str(raw_val)
 
@@ -596,6 +602,7 @@ def _format_tokens(
         and sticky_cfg.ip_lock is not None
     )
     session_param_name = sticky_cfg.param_name if sticky_cfg else "session"
+    context = MappingProxyType(active_params)
 
     for param_name in auth_fmt.param_order:
         if param_name not in active_params:
@@ -625,10 +632,10 @@ def _format_tokens(
                 continue
             tokens.append(key)
         elif style == ParamStyle.VALUE_ONLY:
-            converted_val = _convert_param_value(raw_val, rule)
+            converted_val = _convert_param_value(raw_val, rule, context=context)
             tokens.append(converted_val)
         else:  # ParamStyle.KV
-            converted_val = _convert_param_value(raw_val, rule)
+            converted_val = _convert_param_value(raw_val, rule, context=context)
             prefix_str = f"{key}{kv_sep}"
             if param_name in ("user", "passw") and converted_val.startswith(prefix_str):
                 tokens.append(converted_val)

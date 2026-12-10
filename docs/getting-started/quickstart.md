@@ -40,7 +40,7 @@ proxy = provider.get_sticky(
 )
 
 print(proxy.url)
-# http://my_username:my_password_country-us_state-newyork_city-newyork_session-A1b2C3d4_lifetime-2h@geo.iproyal.com:12321
+# http://my_username:my_password_country-us_state-newyork_city-newyorkcity_session-A1b2C3d4_lifetime-2h@geo.iproyal.com:12321
 ```
 
 ---
